@@ -65,3 +65,88 @@
   <input id="passInput" class="tg-input" type="password" placeholder="Код-пароль">
   <button class="tg-btn" onclick="login()">Продолжить</button>
 </div>
+<div id="appScreen">
+  <div class="header">
+    <div class="header-left">
+      <button id="backBtn" class="menu-btn" style="display:none;" onclick="closeChat()">←</button>
+      <div>
+        <div id="headerTitle" class="header-title">MissGram</div>
+        <div id="headerSub" class="header-sub">в сети</div>
+      </div>
+    </div>
+    <div class="balance-pill" onclick="openProfile()">
+      <span>⭐ <b id="topStars">0</b></span>
+      <span>💎 <b id="topTon">0</b></span>
+    </div>
+  </div>
+  <div id="chatsListTab" class="content">
+    <div style="padding: 8px 12px; background: #17212b;">
+      <input id="searchInput" class="tg-input" style="margin:0; padding:9px 12px; background:#242f3d;" placeholder="Поиск по @username..." oninput="renderUsersList()">
+    </div>
+    <div class="chat-item" onclick="openChat('global', 'Общий чат MissGram')">
+      <div class="avatar">🌍</div>
+      <div class="chat-info">
+        <div class="chat-top"><span class="chat-name">Общий чат MissGram</span><span class="chat-time">Сейчас</span></div>
+        <div class="chat-preview">Нажмите, чтобы написать всем участникам</div>
+      </div>
+    </div>
+    <div id="usersContainer"></div>
+  </div>
+  <div id="chatRoom">
+    <div id="messagesArea" class="messages-area"></div>
+    <div class="input-bar">
+      <input id="msgInput" placeholder="Сообщение" onkeypress="if(event.key==='Enter') sendMsg()">
+      <button class="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+  <div id="profileTab" class="content" style="display:none; padding:16px;">
+    <div style="text-align:center; padding:16px; background:#17212b; border-radius:16px; margin-bottom:14px;">
+      <div class="avatar" style="width:72px; height:72px; font-size:28px; margin:0 auto 10px;" id="profAva">M</div>
+      <div style="font-size:19px; font-weight:bold;" id="profName">@user</div>
+      <div style="color:#7f91a4; font-size:14px; margin-top:4px;" id="profPhone">+888...</div>
+      <div style="margin-top:12px; display:flex; justify-content:center; gap:12px;">
+        <div style="background:#242f3d; padding:8px 14px; border-radius:12px;">⭐ <b id="profStars">0</b> Stars</div>
+        <div style="background:#242f3d; padding:8px 14px; border-radius:12px;">💎 <b id="profTon">0</b> TON</div>
+      </div>
+    </div>
+    <div style="background:#17212b; padding:14px; border-radius:16px; margin-bottom:14px;">
+      <div style="font-weight:600; margin-bottom:8px;">🎁 Мои коллекционные подарки (<span id="giftCount">0</span>)</div>
+      <div id="myGiftsList" style="color:#7f91a4; font-size:14px;">У вас пока нет подарков</div>
+    </div>
+    <div style="background:#17212b; padding:14px; border-radius:16px;">
+      <div style="font-weight:600;">🛍 Магазин подарков</div>
+      <div class="gift-grid">
+        <div class="gift-card"><div class="gift-icon">🐸</div><b>Plush Pepe</b><br><span class="gift-price" onclick="buyGift('🐸 Plush Pepe', 5000)">⭐ 5 000</span></div>
+        <div class="gift-card"><div class="gift-icon">🧢</div><b>Durov Cap</b><br><span class="gift-price" onclick="buyGift('🧢 Durov Cap', 2500)">⭐ 2 500</span></div>
+        <div class="gift-card"><div class="gift-icon">💎</div><b>Astral Shard</b><br><span class="gift-price" onclick="buyGift('💎 Astral Shard', 1000)">⭐ 1 000</span></div>
+        <div class="gift-card"><div class="gift-icon">🍭</div><b>Lol Pop</b><br><span class="gift-price" onclick="buyGift('🍭 Lol Pop', 500)">⭐ 500</span></div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <span onclick="openAdminAuth()" style="color:#242f3d; font-size:12px; cursor:pointer;">v1.0.4 • Admin</span>
+    </div>
+  </div>
+  <div class="bottom-nav" id="bottomNav">
+    <div class="nav-item active" id="navChats" onclick="switchMainTab('chats')">💬 Чаты</div>
+    <div class="nav-item" id="navProfile" onclick="switchMainTab('profile')">👤 Профиль и Подарки</div>
+  </div>
+</div>
+<div id="adminModal" class="modal-bg">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <b>🔐 Панель администратора</b>
+      <span onclick="document.getElementById('adminModal').style.display='none'" style="cursor:pointer; font-size:20px;">✕</span>
+    </div>
+    <div id="adminLoginStep">
+      <input id="adminPassInput" class="tg-input" type="password" placeholder="Секретный пароль админа">
+      <button class="tg-btn" onclick="verifyAdmin()">Войти в админку</button>
+    </div>
+    <div id="adminControlStep" style="display:none;">
+      <p style="font-size:13px; color:#7f91a4;">Кому начислить баланс (@username):</p>
+      <input id="targetUser" class="tg-input" placeholder="@username">
+      <input id="giveStars" class="tg-input" type="number" placeholder="Количество звёзд">
+      <input id="giveTon" class="tg-input" type="number" placeholder="Количество TON">
+      <button class="tg-btn" onclick="adminGive()">Начислить баланс</button>
+    </div>
+  </div>
+</div>
