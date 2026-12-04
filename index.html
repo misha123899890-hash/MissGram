@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MissGram</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #0e1621; color: #f5f5f5; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  #authScreen { margin: auto; width: 100%; max-width: 380px; padding: 24px; text-align: center; }
+  .tg-logo { width: 88px; height: 88px; background: linear-gradient(135deg, #2aabee, #229ed9); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 18px rgba(42,171,238,0.35); }
+  #authScreen h2 { margin: 0 0 8px; font-weight: 500; font-size: 22px; }
+  #authScreen p { color: #7f91a4; font-size: 14px; margin: 0 0 24px; line-height: 1.4; }
+  .tg-input { width: 100%; padding: 13px 15px; margin-bottom: 12px; background: #17212b; border: 1px solid #242f3d; border-radius: 10px; color: #fff; font-size: 15px; outline: none; }
+  .tg-input:focus { border-color: #2aabee; }
+  .tg-btn { width: 100%; padding: 13px; background: #2aabee; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
+  #appScreen { display: none; flex-direction: column; height: 100vh; max-width: 600px; width: 100%; margin: 0 auto; background: #0e1621; border-left: 1px solid #101921; border-right: 1px solid #101921; }
+  .header { background: #17212b; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #101921; z-index: 10; }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .menu-btn { background: none; border: none; color: #7f91a4; font-size: 22px; cursor: pointer; padding: 4px; }
+  .header-title { font-weight: 600; font-size: 17px; }
+  .header-sub { font-size: 12px; color: #2aabee; }
+  .balance-pill { background: #242f3d; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: flex; gap: 8px; cursor: pointer; }
+  .content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #141e27; cursor: pointer; }
+  .chat-item:hover { background: #17212b; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #2aabee, #1d7db5); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0; }
+  .chat-info { flex: 1; min-width: 0; }
+  .chat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .chat-name { font-weight: 600; font-size: 15px; }
+  .chat-time { font-size: 12px; color: #6c7883; }
+  .chat-preview { font-size: 14px; color: #7f91a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chatRoom { display: none; flex-direction: column; height: 100%; }
+  .messages-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #0e1621; }
+  .bubble { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.35; word-wrap: break-word; }
+  .bubble.in { background: #182533; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .bubble.out { background: #2b5278; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .bubble-sender { font-size: 12px; font-weight: 600; color: #2aabee; margin-bottom: 2px; }
+  .bubble-meta { font-size: 11px; color: rgba(255,255,255,0.5); text-align: right; margin-top: 3px; }
+  .input-bar { background: #17212b; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+  .input-bar input { flex: 1; background: transparent; border: none; color: #fff; font-size: 15px; outline: none; padding: 6px; }
+  .send-btn { background: none; border: none; color: #2aabee; font-size: 22px; cursor: pointer; padding: 4px 8px; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50; justify-content: center; align-items: center; padding: 16px; }
+  .modal-card { background: #17212b; width: 100%; max-width: 400px; border-radius: 16px; padding: 18px; max-height: 85vh; overflow-y: auto; }
+  .gift-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .gift-card { background: #0e1621; border: 1px solid #242f3d; border-radius: 12px; padding: 12px; text-align: center; }
+  .gift-icon { font-size: 38px; margin-bottom: 6px; }
+  .gift-price { background: #242f3d; color: #f5c344; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; display: inline-block; margin-top: 6px; cursor: pointer; }
+  .bottom-nav { background: #17212b; display: flex; border-top: 1px solid #101921; }
+  .nav-item { flex: 1; padding: 10px; text-align: center; font-size: 12px; color: #7f91a4; cursor: pointer; }
+  .nav-item.active { color: #2aabee; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="authScreen">
+  <div class="tg-logo">
+    <svg width="46" height="46" viewBox="0 0 24 24" fill="white">
+      <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+    </svg>
+  </div>
+  <h2>MissGram</h2>
+  <p>Введите любой виртуальный номер и придумайте свободный @username</p>
+  <input id="phoneInput" class="tg-input" placeholder="+888 000 00 00">
+  <input id="userInput" class="tg-input" placeholder="@username">
+  <input id="passInput" class="tg-input" type="password" placeholder="Код-пароль">
+  <button class="tg-btn" onclick="login()">Продолжить</button>
+</div>
