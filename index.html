@@ -150,3 +150,141 @@
     </div>
   </div>
 </div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  let me = null;
+  let allUsers = [];
+  let allMessages = [];
+  let currentChatId = null;
+
+  function login() {
+    const phone = document.getElementById('phoneInput').value.trim();
+    let username = document.getElementById('userInput').value.trim();
+    const pass = document.getElementById('passInput').value.trim();
+    if (!phone || !username || !pass) return alert('Заполните все поля');
+    if (!username.startsWith('@')) username = '@' + username;
+    socket.emit('auth', { phone, username, pass });
+  }
+
+  socket.on('auth_ok', (data) => {
+    me = data.user; allUsers = data.users; allMessages = data.messages;
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'flex';
+    updateProfileUI(); renderUsersList();
+  });
+
+  socket.on('auth_err', (msg) => alert(msg));
+
+  function updateProfileUI() {
+    document.getElementById('topStars').innerText = me.stars;
+    document.getElementById('topTon').innerText = me.ton;
+    document.getElementById('profName').innerText = me.username;
+    document.getElementById('profPhone').innerText = me.phone;
+    document.getElementById('profAva').innerText = me.username[1] ? me.username[1].toUpperCase() : 'U';
+    document.getElementById('profStars').innerText = me.stars;
+    document.getElementById('profTon').innerText = me.ton;
+    document.getElementById('giftCount').innerText = me.gifts.length;
+    document.getElementById('myGiftsList').innerHTML = me.gifts.length
+      ? me.gifts.map(g => '<span style="display:inline-block;background:#242f3d;padding:6px 10px;border-radius:10px;margin:3px;color:#fff;">' + g + '</span>').join('')
+      : 'У вас пока нет подарков';
+  }
+
+  function switchMainTab(tab) {
+    closeChat();
+    document.getElementById('chatsListTab').style.display = tab === 'chats' ? 'flex' : 'none';
+    document.getElementById('profileTab').style.display = tab === 'profile' ? 'block' : 'none';
+    document.getElementById('navChats').classList.toggle('active', tab === 'chats');
+    document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
+  }
+
+  function openProfile() { switchMainTab('profile'); }
+
+  function renderUsersList() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cont = document.getElementById('usersContainer');
+    cont.innerHTML = '';
+    allUsers.filter(u => u.username !== me.username && u.username.toLowerCase().includes(q)).forEach(u => {
+      const chatId = [me.username, u.username].sort().join('_');
+      const letter = u.username[1] ? u.username[1].toUpperCase() : 'U';
+      cont.innerHTML += '<div class="chat-item" onclick="openChat(\'' + chatId + '\', \'' + u.username + '\')"><div class="avatar">' + letter + '</div><div class="chat-info"><div class="chat-top"><span class="chat-name">' + u.username + '</span><span class="chat-time">Подарков: ' + u.giftsCount + '</span></div><div class="chat-preview">Личный чат</div></div></div>';
+    });
+  }
+
+  function openChat(chatId, title) {
+    currentChatId = chatId;
+    document.getElementById('chatsListTab').style.display = 'none';
+    document.getElementById('profileTab').style.display = 'none';
+    document.getElementById('bottomNav').style.display = 'none';
+    document.getElementById('chatRoom').style.display = 'flex';
+    document.getElementById('backBtn').style.display = 'block';
+    document.getElementById('headerTitle').innerText = title;
+    document.getElementById('headerSub').innerText = chatId === 'global' ? 'публичный канал' : 'личный чат';
+    renderMessages();
+  }
+
+  function closeChat() {
+    currentChatId = null;
+    document.getElementById('chatRoom').style.display = 'none';
+    document.getElementById('backBtn').style.display = 'none';
+    document.getElementById('bottomNav').style.display = 'flex';
+    document.getElementById('chatsListTab').style.display = 'flex';
+    document.getElementById('headerTitle').innerText = 'MissGram';
+    document.getElementById('headerSub').innerText = 'в сети';
+  }
+
+  function sendMsg() {
+    const inp = document.getElementById('msgInput');
+    const text = inp.value.trim();
+    if (!text || !currentChatId) return;
+    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    socket.emit('msg', { chatId: currentChatId, sender: me.username, text, time });
+    inp.value = '';
+  }
+
+  function renderMessages() {
+    const area = document.getElementById('messagesArea');
+    area.innerHTML = '';
+    allMessages.filter(m => m.chatId === currentChatId).forEach(m => {
+      const isMe = m.sender === me.username;
+      const senderHtml = !isMe ? '<div class="bubble-sender">' + m.sender + '</div>' : '';
+      const ticks = isMe ? '✓✓' : '';
+      area.innerHTML += '<div class="bubble ' + (isMe ? 'out' : 'in') + '">' + senderHtml + '<div>' + m.text + '</div><div class="bubble-meta">' + m.time + ' ' + ticks + '</div></div>';
+    });
+    area.scrollTop = area.scrollHeight;
+  }
+
+  socket.on('new_msg', (m) => { allMessages.push(m); if (currentChatId === m.chatId) renderMessages(); });
+  socket.on('users_list', (list) => { allUsers = list; renderUsersList(); });
+
+  function buyGift(name, price) {
+    if (me.stars < price) return alert('Недостаточно звёзд!');
+    socket.emit('buy_gift', { phone: me.phone, name, price });
+  }
+
+  socket.on('user_updated', (u) => { if (me && u.phone === me.phone) { me = u; updateProfileUI(); } });
+
+  function openAdminAuth() {
+    document.getElementById('adminModal').style.display = 'flex';
+    document.getElementById('targetUser').value = me.username;
+  }
+
+  function verifyAdmin() { socket.emit('admin_check', document.getElementById('adminPassInput').value); }
+
+  socket.on('admin_ok', () => {
+    document.getElementById('adminLoginStep').style.display = 'none';
+    document.getElementById('adminControlStep').style.display = 'block';
+  });
+
+  function adminGive() {
+    const adminPass = document.getElementById('adminPassInput').value;
+    let targetUsername = document.getElementById('targetUser').value.trim();
+    if (!targetUsername.startsWith('@')) targetUsername = '@' + targetUsername;
+    const stars = Number(document.getElementById('giveStars').value || 0);
+    const ton = Number(document.getElementById('giveTon').value || 0);
+    socket.emit('admin_give', { adminPass, targetUsername, stars, ton });
+    alert('Баланс начислен пользователю ' + targetUsername);
+  }
+</script>
+</body>
+</html>
