@@ -348,4 +348,111 @@ function renderContacts() {
     list.appendChild(item);
   });
 }
+    function openChat(chat) {
+  activeChat = chat;
+  let title = chat.title;
+  if (chat.type === 'private' && chat.participants) {
+    const otherPhone = chat.participants.find(p => p !== currentUser.phone);
+    const other = allUsers.find(u => u.phone === otherPhone);
+    if (other) title = (other.firstName + ' ' + (other.lastName || '')).trim();
+  }
+  document.getElementById('room-title').textContent = title;
+  document.getElementById('room-avatar').textContent = (title || 'C').charAt(0).toUpperCase();
+  document.getElementById('room-sub').textContent = chat.type === 'channel' ? 'канал' : chat.type === 'group' ? 'группа' : 'в сети';
+
+  const readOnly = chat.type === 'channel' && chat.ownerPhone !== currentUser.phone;
+  document.getElementById('channel-readonly').classList.toggle('hidden', !readOnly);
+  document.getElementById('chat-input-bar').classList.toggle('hidden', readOnly);
+
+  document.getElementById('messages-area').innerHTML = '';
+  document.getElementById('chat-room').classList.remove('hidden');
+  socket.emit('load_messages', { chatId: chat.chatId });
+}
+
+function closeChat() {
+  activeChat = null;
+  document.getElementById('chat-room').classList.add('hidden');
+}
+
+socket.on('chat_messages', ({ chatId, messages }) => {
+  if (!activeChat || activeChat.chatId !== chatId) return;
+  const area = document.getElementById('messages-area');
+  area.innerHTML = '';
+  messages.forEach(appendMessage);
+});
+
+socket.on('new_message', (msg) => {
+  if (activeChat && activeChat.chatId === msg.chatId) appendMessage(msg);
+});
+
+socket.on('chat_preview_updated', ({ chatId, lastMessage, lastTime }) => {
+  const c = allChats.find(x => x.chatId === chatId);
+  if (c) { c.lastMessage = lastMessage; c.lastTime = lastTime; renderChats(); }
+});
+
+socket.on('chat_created', (chat) => {
+  if (!allChats.find(c => c.chatId === chat.chatId)) {
+    allChats.unshift(chat);
+    renderChats();
+  }
+});
+
+socket.on('force_open_chat', (chat) => { closeModal(); openChat(chat); });
+
+function appendMessage(m) {
+  const area = document.getElementById('messages-area');
+  const isMe = m.senderPhone === currentUser.phone;
+  const b = el('div', 'bubble ' + (isMe ? 'out' : 'in'));
+  if (!isMe && activeChat.type !== 'channel') {
+    const s = el('div', 'bubble-sender', m.senderName);
+    if (m.senderUsername) s.onclick = () => openUserProfile(m.senderUsername);
+    b.appendChild(s);
+  }
+  b.append(el('div', '', m.text), el('div', 'bubble-meta', m.time || ''));
+  area.appendChild(b);
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendMessage() {
+  const inp = document.getElementById('msg-input');
+  if (!activeChat || !inp.value.trim()) return;
+  socket.emit('send_message', { chatId: activeChat.chatId, senderPhone: currentUser.phone, text: inp.value });
+  inp.value = '';
+}
+
+function renderGifts() {
+  const gifts = currentUser.gifts || new Array();
+  document.getElementById('my-gifts-count').textContent = gifts.length;
+  const myGrid = document.getElementById('my-gifts-grid');
+  myGrid.innerHTML = '';
+  if (!gifts.length) {
+    const empty = el('div', '', 'У вас пока нет NFT-подарков. Купите ниже!');
+    empty.style.cssText = 'grid-column:1/-1;color:var(--text-sec);font-size:13px;';
+    myGrid.appendChild(empty);
+  }
+  gifts.forEach(g => {
+    const card = el('div', 'nft-card');
+    card.style.background = g.bg;
+    const title = el('div', '', g.name);
+    title.style.cssText = 'font-weight:700;font-size:14px;color:#fff;';
+    const from = el('div', '', g.from);
+    from.style.cssText = 'font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;';
+    card.append(el('div', 'nft-ribbon', '#' + g.number), el('div', 'nft-emoji', g.emoji), title, from);
+    myGrid.appendChild(card);
+  });
+
+  const shop = document.getElementById('shop-grid');
+  shop.innerHTML = '';
+  SHOP_ITEMS.forEach(item => {
+    const card = el('div', 'nft-card');
+    card.onclick = () => openBuyGiftModal(item);
+    const title = el('div', '', item.name);
+    title.style.cssText = 'font-weight:600;font-size:14px;';
+    const price = el('div', '', '⭐ ' + item.price);
+    price.style.cssText = 'margin-top:6px;background:rgba(46,166,255,0.2);color:var(--accent);padding:4px 10px;border-radius:10px;display:inline-block;font-size:12px;font-weight:700;';
+    card.append(el('div', 'nft-emoji', item.emoji), title, price);
+    shop.appendChild(card);
+  });
+}
+    
     
