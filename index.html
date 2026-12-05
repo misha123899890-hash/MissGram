@@ -910,13 +910,13 @@ function renderAdminControls() {
 
 function openTransferModal(assetType = 'stars') {
   const h = el('div', '', '💸 Перевести средства');
-  h.style.cssText = 'font-size:18px; font-w
-    function openTransferModal(assetType = 'stars') {
-  const h = el('div', '', '💸 Перевести средства');
+  
   h.style.cssText = 'font-size:18px; font-weight:700; margin-bottom:14px;';
   
   const assetSelect = el('select', 'tg-input');
   assetSelect.id = 'm-trans-asset';
+  
+  
   const opt1 = el('option', '', '⭐ Stars'); opt1.value = 'stars';
   const opt2 = el('option', '', '💎 TON'); opt2.value = 'ton';
   assetSelect.append(opt1, opt2);
