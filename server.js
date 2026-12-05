@@ -50,4 +50,80 @@ const messageSchema = new mongoose.Schema({
 const User = mongoose.model('User', userSchema);
 const Chat = mongoose.model('Chat', chatSchema);
 const Message = mongoose.model('Message', messageSchema);
+const NFT_BACKGROUNDS = [
+  { name: 'Onyx Black', css: 'linear-gradient(135deg, #1c1c1e 0%, #3a3a3c 100%)' },
+  { name: 'Cyber Neon', css: 'linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)' },
+  { name: 'Royal Gold', css: 'linear-gradient(135deg, #f7971e 0%, #ffd200 100%)' },
+  { name: 'Cosmic Purple', css: 'linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%)' },
+  { name: 'Emerald Mint', css: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)' },
+  { name: 'Crimson Rose', css: 'linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%)' }
+];
+
+async function ensureGlobalChat() {
+  const exists = await Chat.findOne({ chatId: 'global' });
+  if (!exists) {
+    await Chat.create({
+      chatId: 'global', type: 'global', title: 'MissGram Official',
+      username: 'missgram', participants: [],
+      lastMessage: 'Добро пожаловать в MissGram!', lastTime: '12:00'
+    });
+  }
+}
+ensureGlobalChat();
+
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+
+const pendingCodes = {};
+
+async function getUserChats(phone) {
+  return await Chat.find({
+    $or: [{ type: { $in: ['global', 'group', 'channel'] } }, { participants: phone }]
+  }).lean();
+}
+
+io.on('connection', (socket) => {
+  socket.on('request_code', ({ phone }) => {
+    const cleanPhone = (phone || '').trim();
+    if (cleanPhone.length < 5) return socket.emit('auth_err', 'Введите корректный номер');
+    const code = Math.floor(10000 + Math.random() * 90000).toString();
+    pendingCodes[cleanPhone] = code;
+    socket.emit('code_sent', { phone: cleanPhone, demoCode: code });
+  });
+
+  socket.on('verify_code', async ({ phone, code }) => {
+    if (!pendingCodes[phone] || pendingCodes[phone] !== code.trim()) {
+      return socket.emit('auth_err', 'Неверный код из SMS');
+    }
+    delete pendingCodes[phone];
+    const user = await User.findOne({ phone });
+    if (user) {
+      if (user.get('frozen')) return socket.emit('account_frozen');
+      socket.join(phone);
+      const chats = await getUserChats(phone);
+      const users = await User.find({}, 'phone firstName lastName username gifts bio frozen').lean();
+      socket.emit('auth_ok', { user: user.toObject(), chats, users });
+    } else {
+      socket.emit('need_register', { phone });
+    }
+  });
+
+  socket.on('complete_register', async ({ phone, firstName, lastName, username }) => {
+    try {
+      const cleanUser = (username || '').replace(/^@/, '').trim();
+      if (!firstName || cleanUser.length < 3) return socket.emit('auth_err', 'Имя и @username от 3 букв');
+      const taken = await User.findOne({ username: new RegExp(`^${cleanUser}$`, 'i') });
+      if (taken) return socket.emit('auth_err', 'Этот @username уже занят');
+
+      const user = await User.create({
+        phone, firstName: firstName.trim(), lastName: (lastName || '').trim(),
+        username: cleanUser, stars: 500, ton: 0, gifts: [], frozen: false
+      });
+      socket.join(phone);
+      const chats = await getUserChats(phone);
+      const users = await User.find({}, 'phone firstName lastName username gifts bio frozen').lean();
+      io.emit('users_updated', users);
+      socket.emit('auth_ok', { user: user.toObject(), chats, users });
+    } catch (e) { socket.emit('auth_err', 'Ошибка регистрации'); }
+  });
+  
   
