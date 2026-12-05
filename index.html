@@ -223,6 +223,53 @@
     <button class="send-btn" onclick="sendMsg()">➤</button>
   </div>
 </div>
+    <div id="modal-new-chat" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-card">
+    <div style="font-size:18px; font-weight:600; margin-bottom:14px;">Новое сообщение</div>
+    <input id="pm-username" class="tg-input" placeholder="Написать в ЛС по @username">
+    <button class="tg-btn" style="margin-bottom:16px;" onclick="startPrivateChat()">Открыть личный чат</button>
+    <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:14px; margin-bottom:10px; font-weight:600; font-size:14px; color:var(--accent);">Создать группу или канал</div>
+    <select id="comm-type" class="tg-input">
+      <option value="group">👥 Новая группа (пишут все)</option>
+      <option value="channel">📢 Новый канал (пишете только вы)</option>
+    </select>
+    <input id="comm-title" class="tg-input" placeholder="Название группы или канала">
+    <button class="tg-btn" onclick="createCommunity()">Создать</button>
+  </div>
+</div>
+
+<div id="modal-gift" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-card" style="text-align:center;">
+    <div id="gift-modal-emoji" style="font-size:60px; margin-bottom:8px;">🐸</div>
+    <div id="gift-modal-title" style="font-size:19px; font-weight:600;">Plush Pepe</div>
+    <div id="gift-modal-price" style="color:#ffd200; margin:6px 0 14px; font-weight:600;">⭐ 5000</div>
+    <input id="gift-target-user" class="tg-input" placeholder="Кому подарить (@username) или пусто">
+    <button class="tg-btn" onclick="confirmBuyGift()">Купить / Подарить</button>
+  </div>
+</div>
+
+<div id="modal-admin" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-card">
+    <div style="font-size:18px; font-weight:600; margin-bottom:12px;">🔐 Панель администратора</div>
+    <div id="admin-login-box">
+      <input id="admin-pass" type="password" class="tg-input" placeholder="Секретный пароль админа">
+      <button class="tg-btn" onclick="checkAdmin()">Войти</button>
+    </div>
+    <div id="admin-panel-box" class="hidden">
+      <input id="adm-target" class="tg-input" placeholder="@username получателя">
+      <input id="adm-stars" type="number" class="tg-input" placeholder="Сколько Stars начислить">
+      <input id="adm-ton" type="number" class="tg-input" placeholder="Сколько TON начислить">
+      <button class="tg-btn" onclick="adminGive()">Начислить баланс</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-chats" onclick="switchTab('chats')"><span>💬</span><span>Чаты</span></button>
+  <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
+  <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span>⚙️</span><span>Настройки</span></button>
+</div>
+    
     
   
  
