@@ -47,5 +47,163 @@
     width: 100%; padding: 13px; border-radius: 12px; border: none;
     background: #3390ec; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
   }
-  .hidden { display: none !important; }
+  .hidden { display: none !important; }  .header { height: 54px; background: var(--header); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 14px; gap: 12px; flex-shrink: 0; }
+  .header-title { font-size: 19px; font-weight: 600; flex: 1; }
+  .search-bar { background: var(--input-bg); border: none; border-radius: 20px; padding: 8px 14px; color: var(--text); font-size: 14px; width: 100%; outline: none; }
+  .content { flex: 1; overflow-y: auto; position: relative; }
+  .chat-item { display: flex; align-items: center; padding: 10px 14px; gap: 12px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .chat-item:active { background: var(--bg-hover); }
+  .avatar { width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 19px; color: #fff; background: linear-gradient(135deg, #5288c1, #2b5278); }
+  .chat-info { flex: 1; min-width: 0; }
+  .chat-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .chat-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-time { font-size: 12px; color: var(--text-sec); }
+  .chat-last { font-size: 14px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fab { position: fixed; right: 18px; bottom: 72px; width: 54px; height: 54px; border-radius: 50%; background: #3390ec; color: #fff; border: none; font-size: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.4); cursor: pointer; z-index: 40; }
+  .full-view { position: fixed; inset: 0; background: var(--bg); z-index: 120; display: flex; flex-direction: column; overflow-y: auto; }
+  .messages-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; background-image: radial-gradient(rgba(82, 136, 193, 0.08) 1px, transparent 0); background-size: 20px 20px; }
+  .bubble { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.35; word-wrap: break-word; }
+  .bubble.in { align-self: flex-start; background: var(--msg-in); border-bottom-left-radius: 4px; }
+  .bubble.out { align-self: flex-end; background: var(--msg-out); border-bottom-right-radius: 4px; }
+  .bubble-sender { font-size: 12px; font-weight: 600; color: #64b5ef; margin-bottom: 2px; cursor: pointer; }
+  .bubble-meta { font-size: 11px; color: rgba(255,255,255,0.55); text-align: right; margin-top: 3px; }
+  .chat-input-bar { background: var(--header); padding: 8px 10px; display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border); }
+  .send-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #3390ec; color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+  .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px; }
+  .nft-card { border-radius: 16px; padding: 14px 10px; text-align: center; position: relative; overflow: hidden; background: var(--bg-sec); border: 1px solid rgba(255,255,255,0.07); cursor: pointer; }
+  .nft-card::after { content: ""; position: absolute; inset: -50%; background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.22) 50%, transparent 60%); animation: shine 3.5s infinite linear; pointer-events: none; }
+  @keyframes shine { 0% { transform: translateX(-100%) rotate(25deg); } 100% { transform: translateX(100%) rotate(25deg); } }
+  .nft-emoji { font-size: 46px; display: inline-block; margin: 6px 0; animation: floatNft 2.8s ease-in-out infinite; }
+  @keyframes floatNft { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+  .nft-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.45); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 600; color: #fff; }
+  .settings-section { background: var(--bg-sec); margin: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .settings-row { display: flex; align-items: center; padding: 14px 16px; gap: 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 15px; }
+  .settings-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; }
+  .bottom-nav { height: 58px; background: var(--header); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; flex-shrink: 0; }
+  .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: var(--text-sec); font-size: 11px; cursor: pointer; }
+  .nav-btn.active { color: #3390ec; font-weight: 600; }
+  .nav-btn span:first-child { font-size: 21px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .modal-card { background: var(--bg-sec); width: 100%; max-width: 360px; border-radius: 18px; padding: 20px; border: 1px solid rgba(255,255,255,0.08); }
+  .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 400; display: flex; }
+  .drawer { width: 275px; background: var(--bg-sec); height: 100%; display: flex; flex-direction: column; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="frozen-screen" class="screen-overlay hidden" style="z-index:800;">
+  <div class="tg-logo" style="background:linear-gradient(135deg,#00c6ff,#0072ff);">❄️</div>
+  <div class="auth-box">
+    <div style="font-size:22px; font-weight:600; margin-bottom:10px;">Аккаунт заморожен</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px; line-height:1.45;">Ваш аккаунт в MissGram был заморожен администратором за нарушение правил платформы.</div>
+    <button class="tg-btn" onclick="location.reload()">Выйти</button>
+  </div>
+</div>
+
+<div id="auth-screen" class="screen-overlay">
+  <div class="tg-logo">✈️</div>
+  <div id="step-phone" class="auth-box">
+    <div style="font-size:22px; font-weight:600; margin-bottom:8px;">Ваш номер телефона</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Введите номер телефона для входа в MissGram.</div>
+    <input id="inp-phone" class="tg-input" type="tel" value="+888 ">
+    <button class="tg-btn" onclick="requestCode()">Продолжить</button>
+  </div>
+  <div id="step-code" class="auth-box hidden">
+    <div style="font-size:22px; font-weight:600; margin-bottom:8px;" id="code-phone-title">+888...</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Введите 5-значный код из уведомления сверху.</div>
+    <input id="inp-code" class="tg-input" type="number" placeholder="Код из SMS">
+    <button class="tg-btn" onclick="verifyCode()">Подтвердить код</button>
+  </div>
+  <div id="step-reg" class="auth-box hidden">
+    <div style="font-size:22px; font-weight:600; margin-bottom:8px;">Ваши данные</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Укажите имя и займите свободный @username.</div>
+    <input id="inp-fname" class="tg-input" placeholder="Имя">
+    <input id="inp-lname" class="tg-input" placeholder="Фамилия">
+    <input id="inp-uname" class="tg-input" placeholder="@username">
+    <button class="tg-btn" onclick="completeRegister()">Начать общение</button>
+  </div>
+</div>
+
+<div id="drawer-bg" class="drawer-bg hidden" onclick="if(event.target===this) toggleDrawer(false)">
+  <div class="drawer">
+    <div style="padding:22px 18px; background:linear-gradient(135deg,#2b5278,#17212b);">
+      <div class="avatar" id="dr-avatar" style="width:60px;height:60px;font-size:24px;margin-bottom:12px;">U</div>
+      <div style="font-weight:600;font-size:16px;color:#fff;" id="dr-name">User</div>
+      <div style="font-size:13px;color:#8ab4f8;" id="dr-phone">+888</div>
+    </div>
+    <div class="settings-row" onclick="toggleDrawer(false);switchTab('profile')"><div class="settings-icon" style="background:#3390ec;">👤</div><div>Мой профиль</div></div>
+    <div class="settings-row" onclick="toggleDrawer(false);openNewChatModal()"><div class="settings-icon" style="background:#38ef7d;color:#000;">📢</div><div>Создать канал / группу</div></div>
+    <div class="settings-row" onclick="toggleDrawer(false);switchTab('settings')"><div class="settings-icon" style="background:#708499;">⚙️</div><div>Настройки и Админка</div></div>
+    <div class="settings-row" onclick="toggleTheme()"><div class="settings-icon" style="background:#f7971e;">🌙</div><div>Сменить тему</div></div>
+  </div>
+</div>
+
+<div class="header">
+  <button onclick="toggleDrawer(true)" style="background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;">☰</button>
+  <div class="header-title" id="top-title">MissGram</div>
+  <div style="font-size:13px; color:#64b5ef; font-weight:600;" id="top-balance">⭐ 0 • 💎 0</div>
+</div>
+
+<div id="tab-chats" class="content">
+  <div style="padding: 8px 12px; background: var(--header);">
+    <input id="chat-search" class="search-bar" placeholder="🔍 Поиск чатов, каналов или @username..." oninput="renderChats()">
+  </div>
+  <div id="chats-list"></div>
+  <button class="fab" onclick="openNewChatModal()">✎</button>
+</div>
+  <div id="tab-profile" class="content hidden">
+  <div style="text-align:center; padding: 24px 16px; background: var(--bg-sec);">
+    <div class="avatar" id="prof-avatar" style="width:82px; height:82px; font-size:32px; margin:0 auto 12px;">U</div>
+    <div style="font-size:21px; font-weight:600;" id="prof-name">Имя</div>
+    <div style="color:var(--text-sec); font-size:14px; margin-top:4px;" id="prof-sub">@username • +888</div>
+    <div style="color:#8ab4f8; font-size:13px; margin-top:6px;" id="prof-bio"></div>
+    <div style="display:flex; justify-content:center; gap:16px; margin-top:14px;">
+      <div style="background:var(--bg); padding:8px 16px; border-radius:12px;">⭐ <b id="prof-stars">0</b> Stars</div>
+      <div style="background:var(--bg); padding:8px 16px; border-radius:12px;">💎 <b id="prof-ton">0</b> TON</div>
+    </div>
+  </div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🎁 МОИ КОЛЛЕКЦИОННЫЕ NFT (<span id="my-gifts-count">0</span>)</div>
+  <div id="my-gifts-grid" class="nft-grid"></div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🛍 МАГАЗИН ПОДАРКОВ TELEGRAM</div>
+  <div id="shop-grid" class="nft-grid"></div>
+</div>
+
+<div id="tab-settings" class="content hidden">
+  <div class="settings-section">
+    <div style="padding:16px;">
+      <div style="font-size:13px; color:var(--accent); font-weight:600; margin-bottom:10px;">АККАУНТ И ПРОФИЛЬ</div>
+      <input id="set-fname" class="tg-input" placeholder="Имя">
+      <input id="set-lname" class="tg-input" placeholder="Фамилия">
+      <input id="set-uname" class="tg-input" placeholder="@username">
+      <input id="set-bio" class="tg-input" placeholder="О себе (Bio)">
+      <button class="tg-btn" onclick="saveProfile()">Сохранить изменения</button>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-row" onclick="toggleTheme()"><div class="settings-icon" style="background:#5288c1;">🎨</div><div style="flex:1;">Оформление (Тёмная / Светлая)</div></div>
+    <div class="settings-row" onclick="openAdminModal()"><div class="settings-icon" style="background:#e53935;">🔐</div><div style="flex:1; font-weight:500;">Панель администратора</div><div style="color:var(--text-sec);">›</div></div>
+    <div class="settings-row" onclick="location.reload()"><div class="settings-icon" style="background:#708499;">🚪</div><div style="flex:1; color:#ff595a;">Выйти из аккаунта</div></div>
+  </div>
+</div>
+
+<div id="user-profile-view" class="full-view hidden" style="z-index:200;">
+  <div class="header">
+    <button onclick="document.getElementById('user-profile-view').classList.add('hidden')" style="background:none;border:none;color:var(--accent);font-size:24px;cursor:pointer;">←</button>
+    <div class="header-title">Профиль</div>
+  </div>
+  <div style="text-align:center; padding: 24px 16px; background: var(--bg-sec);">
+    <div class="avatar" id="up-avatar" style="width:84px; height:84px; font-size:34px; margin:0 auto 12px;">U</div>
+    <div style="font-size:21px; font-weight:600;" id="up-name">Имя</div>
+    <div style="color:#64b5ef; font-size:14px; margin-top:4px;" id="up-uname">@username</div>
+    <div style="color:var(--text-sec); font-size:13px; margin-top:6px;" id="up-bio"></div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="tg-btn" id="up-msg-btn">💬 Написать</button>
+      <button class="tg-btn" style="background:#2b5278;" id="up-gift-btn">🎁 Подарить NFT</button>
+    </div>
+  </div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🎁 КОЛЛЕКЦИЯ NFT ПОЛЬЗОВАТЕЛЯ</div>
+  <div id="up-gifts-grid" class="nft-grid"></div>
+</div>
+  
   
