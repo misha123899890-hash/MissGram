@@ -77,6 +77,10 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
 const pendingCodes = {};
 
+function normalizePhone(phone) {
+  return String(phone || '').replace(/[^\d+]/g, '');
+}
+
 async function getUserChats(phone) {
   return await Chat.find({
     $or: [{ type: { $in: ['global', 'group', 'channel'] } }, { participants: phone }]
@@ -85,7 +89,7 @@ async function getUserChats(phone) {
 
 io.on('connection', (socket) => {
   socket.on('request_code', ({ phone }) => {
-    const cleanPhone = (phone || '').trim();
+    const cleanPhone = normalizePhone(phone);
     if (cleanPhone.length < 5) return socket.emit('auth_err', 'Введите корректный номер');
     const code = Math.floor(10000 + Math.random() * 90000).toString();
     pendingCodes[cleanPhone] = code;
@@ -93,38 +97,44 @@ io.on('connection', (socket) => {
   });
 
   socket.on('verify_code', async ({ phone, code }) => {
-    if (!pendingCodes[phone] || pendingCodes[phone] !== code.trim()) {
+    const cleanPhone = normalizePhone(phone);
+    const cleanCode = String(code || '').trim();
+
+    if (!pendingCodes[cleanPhone] || pendingCodes[cleanPhone] !== cleanCode) {
       return socket.emit('auth_err', 'Неверный код из SMS');
     }
-    delete pendingCodes[phone];
-    const user = await User.findOne({ phone });
+    delete pendingCodes[cleanPhone];
+
+    const user = await User.findOne({ phone: cleanPhone });
     if (user) {
       if (user.get('frozen')) return socket.emit('account_frozen');
       if (user.password) {
-        io.to(phone).emit('toast_err', '⚠️ Кто-то пытается войти в ваш аккаунт!');
-        return socket.emit('need_password', { phone });
+        io.to(cleanPhone).emit('toast_err', '⚠️ Кто-то пытается войти в ваш аккаунт!');
+        return socket.emit('need_password', { phone: cleanPhone });
       }
-      socket.join(phone);
-      const chats = await getUserChats(phone);
+      socket.join(cleanPhone);
+      const chats = await getUserChats(cleanPhone);
       const users = await User.find({}, 'phone firstName lastName username gifts bio frozen').lean();
       socket.emit('auth_ok', { user: user.toObject(), chats, users });
     } else {
-      socket.emit('need_register', { phone });
+      socket.emit('need_register', { phone: cleanPhone });
     }
   });
 
   socket.on('verify_password', async ({ phone, password }) => {
-    const user = await User.findOne({ phone });
+    const cleanPhone = normalizePhone(phone);
+    const user = await User.findOne({ phone: cleanPhone });
     if (!user) return socket.emit('auth_err', 'Пользователь не найден');
     if (user.password !== (password || '').trim()) {
       return socket.emit('auth_err', 'Неверный облачный пароль');
     }
     if (user.get('frozen')) return socket.emit('account_frozen');
-    socket.join(phone);
-    const chats = await getUserChats(phone);
+    socket.join(cleanPhone);
+    const chats = await getUserChats(cleanPhone);
     const users = await User.find({}, 'phone firstName lastName username gifts bio frozen').lean();
     socket.emit('auth_ok', { user: user.toObject(), chats, users });
   });
+  
 
   socket.on('auto_login', async ({ phone }) => {
     if (!phone) return;
