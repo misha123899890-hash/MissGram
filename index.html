@@ -326,6 +326,49 @@
   <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
   <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span>⚙️</span><span>Настройки</span></button>
 </div>
+  <script>
+  const socket = io();
+  let me = null, allChats = [], allUsers = [], activeChat = null, tempPhone = '', selectedGift = null, adminUnlockedPass = '';
+  const SHOP_GIFTS = [
+    { name: 'Plush Pepe', emoji: '🐸', price: 5000 }, { name: "Durov's Cap", emoji: '🧢', price: 2500 },
+    { name: 'Precious Peach', emoji: '🍑', price: 2000 }, { name: 'Astral Shard', emoji: '💎', price: 1500 },
+    { name: 'Loot Bag', emoji: '💰', price: 1200 }, { name: 'Scared Cat', emoji: '🙀', price: 1000 },
+    { name: 'Kissed Frog', emoji: '💋', price: 800 }, { name: 'Ion Gem', emoji: '💠', price: 750 },
+    { name: 'Star Notepad', emoji: '📒', price: 600 }, { name: 'Lol Pop', emoji: '🍭', price: 300 }
+  ];
+  function toast(t) { const el = document.getElementById('toast'); el.innerHTML = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 4500); }
+  function toggleDrawer(show) { document.getElementById('drawer-bg').classList.toggle('hidden', !show); }
+  function requestCode() { tempPhone = document.getElementById('inp-phone').value.trim(); socket.emit('request_code', { phone: tempPhone }); }
+  socket.on('code_sent', ({ phone, demoCode }) => { document.getElementById('step-phone').classList.add('hidden'); document.getElementById('step-code').classList.remove('hidden'); document.getElementById('code-phone-title').textContent = phone; toast(`📩 <b>Telegram SMS:</b> Код входа: <b>${demoCode}</b>`); });
+  function verifyCode() { socket.emit('verify_code', { phone: tempPhone, code: document.getElementById('inp-code').value }); }
+  socket.on('need_register', () => { document.getElementById('step-code').classList.add('hidden'); document.getElementById('step-reg').classList.remove('hidden'); });
+  socket.on('account_frozen', () => document.getElementById('frozen-screen').classList.remove('hidden'));
+  function completeRegister() { socket.emit('complete_register', { phone: tempPhone, firstName: document.getElementById('inp-fname').value, lastName: document.getElementById('inp-lname').value, username: document.getElementById('inp-uname').value }); }
+  socket.on('auth_err', e => toast('❌ ' + e)); socket.on('toast_err', e => toast('❌ ' + e)); socket.on('toast_ok', m => toast('✅ ' + m));
+  socket.on('auth_ok', ({ user, chats, users }) => { me = user; allChats = chats; allUsers = users; document.getElementById('auth-screen').classList.add('hidden'); updateUI(); });
+  socket.on('user_updated', u => { if (me && u.phone === me.phone) { me = u; updateUI(); } });
+  socket.on('users_updated', u => { allUsers = u; renderChats(); });
+
+  function updateUI() {
+    if (!me) return;
+    document.getElementById('top-balance').textContent = `⭐ ${me.stars} • 💎 ${me.ton}`;
+    document.getElementById('prof-avatar').textContent = me.firstName[0].toUpperCase();
+    document.getElementById('dr-avatar').textContent = me.firstName[0].toUpperCase();
+    document.getElementById('prof-name').textContent = `${me.firstName} ${me.lastName}`.trim();
+    document.getElementById('dr-name').textContent = `${me.firstName} ${me.lastName}`.trim();
+    document.getElementById('prof-sub').textContent = `@${me.username} • ${me.phone}`;
+    document.getElementById('dr-phone').textContent = `@${me.username} • ${me.phone}`;
+    document.getElementById('prof-bio').textContent = me.bio || '';
+    document.getElementById('prof-stars').textContent = me.stars; document.getElementById('prof-ton').textContent = me.ton;
+    document.getElementById('set-fname').value = me.firstName; document.getElementById('set-lname').value = me.lastName;
+    document.getElementById('set-uname').value = me.username; document.getElementById('set-bio').value = me.bio || '';
+    renderChats(); renderGifts();
+  }
+  function switchTab(tab) {
+    ['chats', 'profile', 'settings'].forEach(t => { document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab); document.getElementById('nav-' + t).classList.toggle('active', t === tab); });
+    document.getElementById('top-title').textContent = { chats: 'MissGram', profile: 'Профиль', settings: 'Настройки' }[tab];
+  }
+    
   
   
   
