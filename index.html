@@ -4,287 +4,50 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MissGram</title>
-<style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: #0e1621; color: #f5f5f5; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-  #authScreen { margin: auto; width: 100%; max-width: 380px; padding: 24px; text-align: center; }
-  .tg-logo { width: 88px; height: 88px; background: linear-gradient(135deg, #2aabee, #229ed9); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 18px rgba(42,171,238,0.35); }
-  #authScreen h2 { margin: 0 0 8px; font-weight: 500; font-size: 22px; }
-  #authScreen p { color: #7f91a4; font-size: 14px; margin: 0 0 24px; line-height: 1.4; }
-  .tg-input { width: 100%; padding: 13px 15px; margin-bottom: 12px; background: #17212b; border: 1px solid #242f3d; border-radius: 10px; color: #fff; font-size: 15px; outline: none; }
-  .tg-input:focus { border-color: #2aabee; }
-  .tg-btn { width: 100%; padding: 13px; background: #2aabee; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
-  #appScreen { display: none; flex-direction: column; height: 100vh; max-width: 600px; width: 100%; margin: 0 auto; background: #0e1621; border-left: 1px solid #101921; border-right: 1px solid #101921; }
-  .header { background: #17212b; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #101921; z-index: 10; }
-  .header-left { display: flex; align-items: center; gap: 12px; }
-  .menu-btn { background: none; border: none; color: #7f91a4; font-size: 22px; cursor: pointer; padding: 4px; }
-  .header-title { font-weight: 600; font-size: 17px; }
-  .header-sub { font-size: 12px; color: #2aabee; }
-  .balance-pill { background: #242f3d; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: flex; gap: 8px; cursor: pointer; }
-  .content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-  .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #141e27; cursor: pointer; }
-  .chat-item:hover { background: #17212b; }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #2aabee, #1d7db5); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0; }
-  .chat-info { flex: 1; min-width: 0; }
-  .chat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
-  .chat-name { font-weight: 600; font-size: 15px; }
-  .chat-time { font-size: 12px; color: #6c7883; }
-  .chat-preview { font-size: 14px; color: #7f91a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #chatRoom { display: none; flex-direction: column; height: 100%; }
-  .messages-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #0e1621; }
-  .bubble { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.35; word-wrap: break-word; }
-  .bubble.in { background: #182533; align-self: flex-start; border-bottom-left-radius: 4px; }
-  .bubble.out { background: #2b5278; align-self: flex-end; border-bottom-right-radius: 4px; }
-  .bubble-sender { font-size: 12px; font-weight: 600; color: #2aabee; margin-bottom: 2px; }
-  .bubble-meta { font-size: 11px; color: rgba(255,255,255,0.5); text-align: right; margin-top: 3px; }
-  .input-bar { background: #17212b; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
-  .input-bar input { flex: 1; background: transparent; border: none; color: #fff; font-size: 15px; outline: none; padding: 6px; }
-  .send-btn { background: none; border: none; color: #2aabee; font-size: 22px; cursor: pointer; padding: 4px 8px; }
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50; justify-content: center; align-items: center; padding: 16px; }
-  .modal-card { background: #17212b; width: 100%; max-width: 400px; border-radius: 16px; padding: 18px; max-height: 85vh; overflow-y: auto; }
-  .gift-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
-  .gift-card { background: #0e1621; border: 1px solid #242f3d; border-radius: 12px; padding: 12px; text-align: center; }
-  .gift-icon { font-size: 38px; margin-bottom: 6px; }
-  .gift-price { background: #242f3d; color: #f5c344; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; display: inline-block; margin-top: 6px; cursor: pointer; }
-  .bottom-nav { background: #17212b; display: flex; border-top: 1px solid #101921; }
-  .nav-item { flex: 1; padding: 10px; text-align: center; font-size: 12px; color: #7f91a4; cursor: pointer; }
-  .nav-item.active { color: #2aabee; font-weight: 600; }
-</style>
-</head>
-<body>
-<div id="authScreen">
-  <div class="tg-logo">
-    <svg width="46" height="46" viewBox="0 0 24 24" fill="white">
-      <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
-    </svg>
-  </div>
-  <h2>MissGram</h2>
-  <p>Введите любой виртуальный номер и придумайте свободный @username</p>
-  <input id="phoneInput" class="tg-input" placeholder="+888 000 00 00">
-  <input id="userInput" class="tg-input" placeholder="@username">
-  <input id="passInput" class="tg-input" type="password" placeholder="Код-пароль">
-  <button class="tg-btn" onclick="login()">Продолжить</button>
-</div>
-<div id="appScreen">
-  <div class="header">
-    <div class="header-left">
-      <button id="backBtn" class="menu-btn" style="display:none;" onclick="closeChat()">←</button>
-      <div>
-        <div id="headerTitle" class="header-title">MissGram</div>
-        <div id="headerSub" class="header-sub">в сети</div>
-      </div>
-    </div>
-    <div class="balance-pill" onclick="openProfile()">
-      <span>⭐ <b id="topStars">0</b></span>
-      <span>💎 <b id="topTon">0</b></span>
-    </div>
-  </div>
-  <div id="chatsListTab" class="content">
-    <div style="padding: 8px 12px; background: #17212b;">
-      <input id="searchInput" class="tg-input" style="margin:0; padding:9px 12px; background:#242f3d;" placeholder="Поиск по @username..." oninput="renderUsersList()">
-    </div>
-    <div class="chat-item" onclick="openChat('global', 'Общий чат MissGram')">
-      <div class="avatar">🌍</div>
-      <div class="chat-info">
-        <div class="chat-top"><span class="chat-name">Общий чат MissGram</span><span class="chat-time">Сейчас</span></div>
-        <div class="chat-preview">Нажмите, чтобы написать всем участникам</div>
-      </div>
-    </div>
-    <div id="usersContainer"></div>
-  </div>
-  <div id="chatRoom">
-    <div id="messagesArea" class="messages-area"></div>
-    <div class="input-bar">
-      <input id="msgInput" placeholder="Сообщение" onkeypress="if(event.key==='Enter') sendMsg()">
-      <button class="send-btn" onclick="sendMsg()">➤</button>
-    </div>
-  </div>
-  <div id="profileTab" class="content" style="display:none; padding:16px;">
-    <div style="text-align:center; padding:16px; background:#17212b; border-radius:16px; margin-bottom:14px;">
-      <div class="avatar" style="width:72px; height:72px; font-size:28px; margin:0 auto 10px;" id="profAva">M</div>
-      <div style="font-size:19px; font-weight:bold;" id="profName">@user</div>
-      <div style="color:#7f91a4; font-size:14px; margin-top:4px;" id="profPhone">+888...</div>
-      <div style="margin-top:12px; display:flex; justify-content:center; gap:12px;">
-        <div style="background:#242f3d; padding:8px 14px; border-radius:12px;">⭐ <b id="profStars">0</b> Stars</div>
-        <div style="background:#242f3d; padding:8px 14px; border-radius:12px;">💎 <b id="profTon">0</b> TON</div>
-      </div>
-    </div>
-    <div style="background:#17212b; padding:14px; border-radius:16px; margin-bottom:14px;">
-      <div style="font-weight:600; margin-bottom:8px;">🎁 Мои коллекционные подарки (<span id="giftCount">0</span>)</div>
-      <div id="myGiftsList" style="color:#7f91a4; font-size:14px;">У вас пока нет подарков</div>
-    </div>
-    <div style="background:#17212b; padding:14px; border-radius:16px;">
-      <div style="font-weight:600;">🛍 Магазин подарков</div>
-      <div class="gift-grid">
-        <div class="gift-card"><div class="gift-icon">🐸</div><b>Plush Pepe</b><br><span class="gift-price" onclick="buyGift('🐸 Plush Pepe', 5000)">⭐ 5 000</span></div>
-        <div class="gift-card"><div class="gift-icon">🧢</div><b>Durov Cap</b><br><span class="gift-price" onclick="buyGift('🧢 Durov Cap', 2500)">⭐ 2 500</span></div>
-        <div class="gift-card"><div class="gift-icon">💎</div><b>Astral Shard</b><br><span class="gift-price" onclick="buyGift('💎 Astral Shard', 1000)">⭐ 1 000</span></div>
-        <div class="gift-card"><div class="gift-icon">🍭</div><b>Lol Pop</b><br><span class="gift-price" onclick="buyGift('🍭 Lol Pop', 500)">⭐ 500</span></div>
-      </div>
-    </div>
-    <div style="text-align:center; margin-top:20px;">
-      <span onclick="openAdminAuth()" style="color:#242f3d; font-size:12px; cursor:pointer;">v1.0.4 • Admin</span>
-    </div>
-  </div>
-  <div class="bottom-nav" id="bottomNav">
-    <div class="nav-item active" id="navChats" onclick="switchMainTab('chats')">💬 Чаты</div>
-    <div class="nav-item" id="navProfile" onclick="switchMainTab('profile')">👤 Профиль и Подарки</div>
-  </div>
-</div>
-<div id="adminModal" class="modal-bg">
-  <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <b>🔐 Панель администратора</b>
-      <span onclick="document.getElementById('adminModal').style.display='none'" style="cursor:pointer; font-size:20px;">✕</span>
-    </div>
-    <div id="adminLoginStep">
-      <input id="adminPassInput" class="tg-input" type="password" placeholder="Секретный пароль админа">
-      <button class="tg-btn" onclick="verifyAdmin()">Войти в админку</button>
-    </div>
-    <div id="adminControlStep" style="display:none;">
-      <p style="font-size:13px; color:#7f91a4;">Кому начислить баланс (@username):</p>
-      <input id="targetUser" class="tg-input" placeholder="@username">
-      <input id="giveStars" class="tg-input" type="number" placeholder="Количество звёзд">
-      <input id="giveTon" class="tg-input" type="number" placeholder="Количество TON">
-      <button class="tg-btn" onclick="adminGive()">Начислить баланс</button>
-    </div>
-  </div>
-</div>
 <script src="/socket.io/socket.io.js"></script>
-<script>
-  const socket = io();
-  let me = null;
-  let allUsers = [];
-  let allMessages = [];
-  let currentChatId = null;
-
-  function login() {
-    const phone = document.getElementById('phoneInput').value.trim();
-    let username = document.getElementById('userInput').value.trim();
-    const pass = document.getElementById('passInput').value.trim();
-    if (!phone || !username || !pass) return alert('Заполните все поля');
-    if (!username.startsWith('@')) username = '@' + username;
-    socket.emit('auth', { phone, username, pass });
+<style>
+  :root {
+    --bg: #0e1621; --bg-sec: #17212b; --bg-hover: #202b36;
+    --header: #17212b; --border: #0b1118; --text: #f5f5f5;
+    --text-sec: #708499; --accent: #5288c1; --msg-in: #182533;
+    --msg-out: #2b5278; --input-bg: #242f3d;
   }
-
-  socket.on('auth_ok', (data) => {
-    me = data.user; allUsers = data.users; allMessages = data.messages;
-    document.getElementById('authScreen').style.display = 'none';
-    document.getElementById('appScreen').style.display = 'flex';
-    updateProfileUI(); renderUsersList();
-  });
-
-  socket.on('auth_err', (msg) => alert(msg));
-
-  function updateProfileUI() {
-    document.getElementById('topStars').innerText = me.stars;
-    document.getElementById('topTon').innerText = me.ton;
-    document.getElementById('profName').innerText = me.username;
-    document.getElementById('profPhone').innerText = me.phone;
-    document.getElementById('profAva').innerText = me.username[1] ? me.username[1].toUpperCase() : 'U';
-    document.getElementById('profStars').innerText = me.stars;
-    document.getElementById('profTon').innerText = me.ton;
-    document.getElementById('giftCount').innerText = me.gifts.length;
-    document.getElementById('myGiftsList').innerHTML = me.gifts.length
-      ? me.gifts.map(g => '<span style="display:inline-block;background:#242f3d;padding:6px 10px;border-radius:10px;margin:3px;color:#fff;">' + g + '</span>').join('')
-      : 'У вас пока нет подарков';
+  body.light {
+    --bg: #ffffff; --bg-sec: #f4f4f5; --bg-hover: #e8e8ea;
+    --header: #ffffff; --border: #e4e4e7; --text: #000000;
+    --text-sec: #707579; --accent: #3390ec; --msg-in: #ffffff;
+    --msg-out: #eeffde; --input-bg: #f4f4f5;
   }
-
-  function switchMainTab(tab) {
-    closeChat();
-    document.getElementById('chatsListTab').style.display = tab === 'chats' ? 'flex' : 'none';
-    document.getElementById('profileTab').style.display = tab === 'profile' ? 'block' : 'none';
-    document.getElementById('navChats').classList.toggle('active', tab === 'chats');
-    document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  #toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-120px);
+    background: #222e3c; color: #fff; padding: 12px 18px; border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 9999; font-size: 14px;
+    transition: transform 0.35s ease; max-width: 92vw; text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
   }
-
-  function openProfile() { switchMainTab('profile'); }
-
-  function renderUsersList() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
-    const cont = document.getElementById('usersContainer');
-    cont.innerHTML = '';
-    allUsers.filter(u => u.username !== me.username && u.username.toLowerCase().includes(q)).forEach(u => {
-      const chatId = [me.username, u.username].sort().join('_');
-      const letter = u.username[1] ? u.username[1].toUpperCase() : 'U';
-      cont.innerHTML += '<div class="chat-item" onclick="openChat(\'' + chatId + '\', \'' + u.username + '\')"><div class="avatar">' + letter + '</div><div class="chat-info"><div class="chat-top"><span class="chat-name">' + u.username + '</span><span class="chat-time">Подарков: ' + u.giftsCount + '</span></div><div class="chat-preview">Личный чат</div></div></div>';
-    });
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #auth-screen {
+    position: fixed; inset: 0; background: var(--bg); z-index: 500;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
   }
-
-  function openChat(chatId, title) {
-    currentChatId = chatId;
-    document.getElementById('chatsListTab').style.display = 'none';
-    document.getElementById('profileTab').style.display = 'none';
-    document.getElementById('bottomNav').style.display = 'none';
-    document.getElementById('chatRoom').style.display = 'flex';
-    document.getElementById('backBtn').style.display = 'block';
-    document.getElementById('headerTitle').innerText = title;
-    document.getElementById('headerSub').innerText = chatId === 'global' ? 'публичный канал' : 'личный чат';
-    renderMessages();
+  .tg-logo {
+    width: 92px; height: 92px; border-radius: 50%;
+    background: linear-gradient(135deg, #37aee2, #1e96c8);
+    display: flex; align-items: center; justify-content: center; font-size: 44px; margin-bottom: 20px;
   }
-
-  function closeChat() {
-    currentChatId = null;
-    document.getElementById('chatRoom').style.display = 'none';
-    document.getElementById('backBtn').style.display = 'none';
-    document.getElementById('bottomNav').style.display = 'flex';
-    document.getElementById('chatsListTab').style.display = 'flex';
-    document.getElementById('headerTitle').innerText = 'MissGram';
-    document.getElementById('headerSub').innerText = 'в сети';
+  .auth-box { width: 100%; max-width: 340px; text-align: center; }
+  .auth-title { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .auth-sub { font-size: 14px; color: var(--text-sec); margin-bottom: 20px; line-height: 1.4; }
+  .tg-input {
+    width: 100%; padding: 13px 15px; border-radius: 12px; border: 1.5px solid #2b3948;
+    background: var(--bg-sec); color: var(--text); font-size: 16px; outline: none; margin-bottom: 12px;
   }
-
-  function sendMsg() {
-    const inp = document.getElementById('msgInput');
-    const text = inp.value.trim();
-    if (!text || !currentChatId) return;
-    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-    socket.emit('msg', { chatId: currentChatId, sender: me.username, text, time });
-    inp.value = '';
+  .tg-input:focus { border-color: var(--accent); }
+  .tg-btn {
+    width: 100%; padding: 14px; border-radius: 12px; border: none;
+    background: #3390ec; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
   }
-
-  function renderMessages() {
-    const area = document.getElementById('messagesArea');
-    area.innerHTML = '';
-    allMessages.filter(m => m.chatId === currentChatId).forEach(m => {
-      const isMe = m.sender === me.username;
-      const senderHtml = !isMe ? '<div class="bubble-sender">' + m.sender + '</div>' : '';
-      const ticks = isMe ? '✓✓' : '';
-      area.innerHTML += '<div class="bubble ' + (isMe ? 'out' : 'in') + '">' + senderHtml + '<div>' + m.text + '</div><div class="bubble-meta">' + m.time + ' ' + ticks + '</div></div>';
-    });
-    area.scrollTop = area.scrollHeight;
-  }
-
-  socket.on('new_msg', (m) => { allMessages.push(m); if (currentChatId === m.chatId) renderMessages(); });
-  socket.on('users_list', (list) => { allUsers = list; renderUsersList(); });
-
-  function buyGift(name, price) {
-    if (me.stars < price) return alert('Недостаточно звёзд!');
-    socket.emit('buy_gift', { phone: me.phone, name, price });
-  }
-
-  socket.on('user_updated', (u) => { if (me && u.phone === me.phone) { me = u; updateProfileUI(); } });
-
-  function openAdminAuth() {
-    document.getElementById('adminModal').style.display = 'flex';
-    document.getElementById('targetUser').value = me.username;
-  }
-
-  function verifyAdmin() { socket.emit('admin_check', document.getElementById('adminPassInput').value); }
-
-  socket.on('admin_ok', () => {
-    document.getElementById('adminLoginStep').style.display = 'none';
-    document.getElementById('adminControlStep').style.display = 'block';
-  });
-
-  function adminGive() {
-    const adminPass = document.getElementById('adminPassInput').value;
-    let targetUsername = document.getElementById('targetUser').value.trim();
-    if (!targetUsername.startsWith('@')) targetUsername = '@' + targetUsername;
-    const stars = Number(document.getElementById('giveStars').value || 0);
-    const ton = Number(document.getElementById('giveTon').value || 0);
-    socket.emit('admin_give', { adminPass, targetUsername, stars, ton });
-    alert('Баланс начислен пользователю ' + targetUsername);
-  }
-</script>
-</body>
-</html>
+  .hidden { display: none !important; }
+ 
