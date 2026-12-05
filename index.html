@@ -343,35 +343,6 @@
 <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
   <div class="modal-card" id="modal-content"></div>
 </div>
-  socket.on('need_password', ({ phone }) => {
-  tempPhone = phone;
-  document.getElementById('step-code').classList.add('hidden');
-  document.getElementById('step-pass').classList.remove('hidden');
-});
-
-function verifyPassword() {
-  socket.emit('verify_password', {
-    phone: tempPhone,
-    password: document.getElementById('inp-login-pass').value
-  });
-}
-
-socket.on('need_register', ({ phone }) => {
-  tempPhone = phone;
-  document.getElementById('step-code').classList.add('hidden');
-  document.getElementById('step-reg').classList.remove('hidden');
-});
-
-function completeRegister() {
-  socket.emit('complete_register', {
-    phone: tempPhone,
-    firstName: document.getElementById('inp-fname').value,
-    lastName: document.getElementById('inp-lname').value,
-    username: document.getElementById('inp-uname').value,
-    password: document.getElementById('inp-reg-pass').value
-  });
-}
-  
   <script>
 const socket = io();
 let currentUser = null;
