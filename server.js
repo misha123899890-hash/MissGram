@@ -125,5 +125,51 @@ io.on('connection', (socket) => {
       socket.emit('auth_ok', { user: user.toObject(), chats, users });
     } catch (e) { socket.emit('auth_err', 'Ошибка регистрации'); }
   });
+    socket.on('load_messages', async ({ chatId }) => {
+    const msgs = await Message.find({ chatId }).sort({ _id: -1 }).limit(200).lean();
+    socket.emit('chat_messages', { chatId, messages: msgs.reverse() });
+  });
+
+  socket.on('send_message', async ({ chatId, senderPhone, text }) => {
+    try {
+      const user = await User.findOne({ phone: senderPhone });
+      const chat = await Chat.findOne({ chatId });
+      if (!user || !chat || !text.trim()) return;
+      if (user.get('frozen')) return socket.emit('account_frozen');
+      if (chat.type === 'channel' && chat.ownerPhone !== senderPhone) {
+        return socket.emit('toast_err', 'В каналы может писать только создатель');
+      }
+      const time = new Date().toTimeString().slice(0, 5);
+      const msg = await Message.create({
+        chatId, senderPhone,
+        senderName: `${user.firstName} ${user.lastName}`.trim(),
+        senderUsername: user.username, text: text.trim(), time
+      });
+      chat.lastMessage = text.trim(); chat.lastTime = time;
+      await chat.save();
+      io.emit('new_message', msg.toObject());
+      io.emit('chat_preview_updated', { chatId, lastMessage: chat.lastMessage, lastTime: time });
+    } catch (e) { console.error(e); }
+  });
+
+  socket.on('open_private_chat', async ({ myPhone, targetUsername }) => {
+    const me = await User.findOne({ phone: myPhone });
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (!me || !target) return socket.emit('toast_err', 'Пользователь не найден');
+    if (me.phone === target.phone) return socket.emit('toast_err', 'Нельзя создать чат с собой');
+    const pair = [me.phone, target.phone].sort();
+    const chatId = `pm_${pair[0]}_${pair[1]}`;
+    let chat = await Chat.findOne({ chatId });
+    if (!chat) {
+      chat = await Chat.create({
+        chatId, type: 'private', title: `${target.firstName} ${target.lastName}`.trim(),
+        participants: pair, lastMessage: 'Чат создан', lastTime: new Date().toTimeString().slice(0, 5)
+      });
+    }
+    io.to(me.phone).emit('chat_created', chat.toObject());
+    io.to(target.phone).emit('chat_created', chat.toObject());
+    socket.emit('force_open_chat', chat.toObject());
+  });
+  
   
   
