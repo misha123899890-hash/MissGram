@@ -350,6 +350,48 @@
     });
     document.getElementById('top-title').textContent = { chats: 'MissGram', profile: 'Профиль', settings: 'Настройки' }[tab];
   }
+        function renderChats() {
+    const q = document.getElementById('chat-search').value.trim().toLowerCase();
+    const list = document.getElementById('chats-list'); list.innerHTML = '';
+    allChats.filter(c => c.title.toLowerCase().includes(q)).forEach(c => {
+      let title = c.title;
+      if (c.type === 'private') {
+        const ou = allUsers.find(u => u.phone === c.participants.find(p => p !== me.phone));
+        if (ou) title = `${ou.firstName} ${ou.lastName}`.trim();
+      }
+      const icon = c.type === 'global' ? '🌍' : c.type === 'channel' ? '📢' : c.type === 'group' ? '👥' : title[0].toUpperCase();
+      const div = document.createElement('div'); div.className = 'chat-item';
+      div.onclick = () => openChat({ ...c, displayTitle: title });
+      div.innerHTML = `<div class="avatar">${icon}</div><div class="chat-info"><div class="chat-top"><span class="chat-name">${title}</span><span class="chat-time">${c.lastTime || ''}</span></div><div class="chat-last">${c.lastMessage || ''}</div></div>`;
+      list.appendChild(div);
+    });
+    if (q.length >= 2) {
+      allUsers.filter(u => u.phone !== me.phone && (u.username.toLowerCase().includes(q.replace('@','')) || u.firstName.toLowerCase().includes(q))).forEach(u => {
+        const div = document.createElement('div'); div.className = 'chat-item';
+        div.onclick = () => socket.emit('open_private_chat', { myPhone: me.phone, targetUsername: u.username });
+        div.innerHTML = `<div class="avatar" style="background:#38ef7d;color:#000;">${u.firstName[0]}</div><div class="chat-info"><div class="chat-top"><span class="chat-name">${u.firstName} ${u.lastName}</span><span class="chat-time">@${u.username}</span></div><div class="chat-last" style="color:#64b5ef;">Написать личное сообщение</div></div>`;
+        list.appendChild(div);
+      });
+    }
+  }
+  function openChat(chat) {
+    activeChat = chat; document.getElementById('chat-room').classList.remove('hidden');
+    document.getElementById('room-title').textContent = chat.displayTitle || chat.title;
+    document.getElementById('room-avatar').textContent = (chat.displayTitle || chat.title)[0].toUpperCase();
+    document.getElementById('room-sub').textContent = chat.type === 'channel' ? 'канал' : chat.type === 'group' ? 'группа' : 'в сети';
+    const ro = chat.type === 'channel' && chat.ownerPhone !== me.phone;
+    document.getElementById('chat-input-bar').classList.toggle('hidden', ro);
+    document.getElementById('channel-readonly').classList.toggle('hidden', !ro);
+    document.getElementById('messages-area').innerHTML = '';
+    socket.emit('load_messages', { chatId: chat.chatId });
+  }
+  function closeChat() { activeChat = null; document.getElementById('chat-room').classList.add('hidden'); }
+  socket.on('chat_messages', ({ chatId, messages }) => { if (activeChat && activeChat.chatId === chatId) { document.getElementById('messages-area').innerHTML = ''; messages.forEach(appendMsg); } });
+  socket.on('new_message', m => { if (activeChat && activeChat.chatId === m.chatId) appendMsg(m); });
+  socket.on('chat_created', c => { if (!allChats.some(x => x.chatId === c.chatId)) { allChats.unshift(c); renderChats(); } });
+  socket.on('force_open_chat', c => { document.getElementById('modal-new-chat').classList.add('hidden'); openChat(c); });
+  socket.on('chat_preview_updated', ({ chatId, lastMessage, lastTime }) => { const c = allChats.find(x => x.chatId === chatId); if (c) { c.lastMessage = lastMessage; c.lastTime = lastTime; renderChats(); } });
+      
 
                                    
       
