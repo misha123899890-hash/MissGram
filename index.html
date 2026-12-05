@@ -205,5 +205,59 @@
   <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🎁 КОЛЛЕКЦИЯ NFT ПОЛЬЗОВАТЕЛЯ</div>
   <div id="up-gifts-grid" class="nft-grid"></div>
 </div>
+  <div id="tab-profile" class="content hidden">
+  <div style="text-align:center; padding: 24px 16px; background: var(--bg-sec);">
+    <div class="avatar" id="prof-avatar" style="width:82px; height:82px; font-size:32px; margin:0 auto 12px;">U</div>
+    <div style="font-size:21px; font-weight:600;" id="prof-name">Имя</div>
+    <div style="color:var(--text-sec); font-size:14px; margin-top:4px;" id="prof-sub">@username • +888</div>
+    <div style="color:#8ab4f8; font-size:13px; margin-top:6px;" id="prof-bio"></div>
+    <div style="display:flex; justify-content:center; gap:16px; margin-top:14px;">
+      <div style="background:var(--bg); padding:8px 16px; border-radius:12px;">⭐ <b id="prof-stars">0</b> Stars</div>
+      <div style="background:var(--bg); padding:8px 16px; border-radius:12px;">💎 <b id="prof-ton">0</b> TON</div>
+    </div>
+  </div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🎁 МОИ КОЛЛЕКЦИОННЫЕ NFT (<span id="my-gifts-count">0</span>)</div>
+  <div id="my-gifts-grid" class="nft-grid"></div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🛍 МАГАЗИН ПОДАРКОВ TELEGRAM</div>
+  <div id="shop-grid" class="nft-grid"></div>
+</div>
+
+<div id="tab-settings" class="content hidden">
+  <div class="settings-section">
+    <div style="padding:16px;">
+      <div style="font-size:13px; color:var(--accent); font-weight:600; margin-bottom:10px;">АККАУНТ И ПРОФИЛЬ</div>
+      <input id="set-fname" class="tg-input" placeholder="Имя">
+      <input id="set-lname" class="tg-input" placeholder="Фамилия">
+      <input id="set-uname" class="tg-input" placeholder="@username">
+      <input id="set-bio" class="tg-input" placeholder="О себе (Bio)">
+      <button class="tg-btn" onclick="saveProfile()">Сохранить изменения</button>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-row" onclick="toggleTheme()"><div class="settings-icon" style="background:#5288c1;">🎨</div><div style="flex:1;">Оформление (Тёмная / Светлая)</div></div>
+    <div class="settings-row" onclick="openAdminModal()"><div class="settings-icon" style="background:#e53935;">🔐</div><div style="flex:1; font-weight:500;">Панель администратора</div><div style="color:var(--text-sec);">›</div></div>
+    <div class="settings-row" onclick="location.reload()"><div class="settings-icon" style="background:#708499;">🚪</div><div style="flex:1; color:#ff595a;">Выйти из аккаунта</div></div>
+  </div>
+</div>
+
+<div id="user-profile-view" class="full-view hidden" style="z-index:200;">
+  <div class="header">
+    <button onclick="document.getElementById('user-profile-view').classList.add('hidden')" style="background:none;border:none;color:var(--accent);font-size:24px;cursor:pointer;">←</button>
+    <div class="header-title">Профиль</div>
+  </div>
+  <div style="text-align:center; padding: 24px 16px; background: var(--bg-sec);">
+    <div class="avatar" id="up-avatar" style="width:84px; height:84px; font-size:34px; margin:0 auto 12px;">U</div>
+    <div style="font-size:21px; font-weight:600;" id="up-name">Имя</div>
+    <div style="color:#64b5ef; font-size:14px; margin-top:4px;" id="up-uname">@username</div>
+    <div style="color:var(--text-sec); font-size:13px; margin-top:6px;" id="up-bio"></div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="tg-btn" id="up-msg-btn">💬 Написать</button>
+      <button class="tg-btn" style="background:#2b5278;" id="up-gift-btn">🎁 Подарить NFT</button>
+    </div>
+  </div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🎁 КОЛЛЕКЦИЯ NFT ПОЛЬЗОВАТЕЛЯ</div>
+  <div id="up-gifts-grid" class="nft-grid"></div>
+</div>
+  
   
   
