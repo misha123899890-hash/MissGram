@@ -269,6 +269,34 @@
   <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
   <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span>⚙️</span><span>Настройки</span></button>
 </div>
+    <script>
+  const socket = io();
+  let me = null, allChats = [], allUsers = [], activeChat = null;
+  let tempPhone = '', selectedGift = null, adminUnlockedPass = '';
+
+  const SHOP_GIFTS = [
+    { name: 'Plush Pepe', emoji: '🐸', price: 5000 },
+    { name: "Durov's Cap", emoji: '🧢', price: 2500 },
+    { name: 'Precious Peach', emoji: '🍑', price: 2000 },
+    { name: 'Astral Shard', emoji: '💎', price: 1500 },
+    { name: 'Loot Bag', emoji: '💰', price: 1200 },
+    { name: 'Scared Cat', emoji: '🙀', price: 1000 },
+    { name: 'Kissed Frog', emoji: '💋', price: 800 },
+    { name: 'Ion Gem', emoji: '💠', price: 750 },
+    { name: 'Star Notepad', emoji: '📒', price: 600 },
+    { name: 'Lol Pop', emoji: '🍭', price: 300 }
+  ];
+
+  function toast(text) {
+    const t = document.getElementById('toast');
+    t.innerHTML = text; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4500);
+  }
+  function requestCode() {
+    tempPhone = document.getElementById('inp-phone').value.trim();
+    socket.emit('request_code', { phone: tempPhone });
+  }
+      
     
     
   
