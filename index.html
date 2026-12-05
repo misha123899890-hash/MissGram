@@ -430,11 +430,11 @@ function completeRegister() {
     phone: tempPhone,
     firstName: document.getElementById('inp-fname').value,
     lastName: document.getElementById('inp-lname').value,
-    username: document.getElementById('inp-uname').value
-  });,
-  password: document.getElementById('inp-reg-pass').value
-  
+    username: document.getElementById('inp-uname').value,
+    password: document.getElementById('inp-reg-pass').value
+  });
 }
+    
 
 socket.on('auth_err', (msg) => toast('⚠️ ' + msg));
 socket.on('toast_err', (msg) => toast('⚠️ ' + msg));
