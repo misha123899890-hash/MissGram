@@ -121,4 +121,159 @@ io.on('connection', (socket) => {
       socket.emit('auto_login_failed');
     }
   });
+    socket.on('complete_register', async ({ phone, firstName, lastName, username }) => {
+    try {
+      const cleanUser = (username || '').replace(/^@/, '').trim();
+      if (!firstName || cleanUser.length < 3) return socket.emit('auth_err', 'Имя и @username от 3 букв');
+      const taken = await User.findOne({ username: new RegExp(`^${cleanUser}$`, 'i') });
+      if (taken) return socket.emit('auth_err', 'Этот @username уже занят');
+
+      const user = await User.create({
+        phone, firstName: firstName.trim(), lastName: (lastName || '').trim(),
+        username: cleanUser, stars: 500, ton: 0, gifts: [], frozen: false
+      });
+      socket.join(phone);
+      const chats = await getUserChats(phone);
+      const users = await User.find({}, 'phone firstName lastName username gifts bio frozen').lean();
+      io.emit('users_updated', users);
+      socket.emit('auth_ok', { user: user.toObject(), chats, users });
+    } catch (e) { socket.emit('auth_err', 'Ошибка регистрации'); }
+  });
+
+  socket.on('load_messages', async ({ chatId }) => {
+    const msgs = await Message.find({ chatId }).sort({ _id: -1 }).limit(200).lean();
+    socket.emit('chat_messages', { chatId, messages: msgs.reverse() });
+  });
+
+  socket.on('send_message', async ({ chatId, senderPhone, text }) => {
+    try {
+      const user = await User.findOne({ phone: senderPhone });
+      const chat = await Chat.findOne({ chatId });
+      if (!user || !chat || !text.trim()) return;
+      if (user.get('frozen')) return socket.emit('account_frozen');
+      if (chat.type === 'channel' && chat.ownerPhone !== senderPhone) {
+        return socket.emit('toast_err', 'В каналы может писать только создатель');
+      }
+      const time = new Date().toTimeString().slice(0, 5);
+      const msg = await Message.create({
+        chatId, senderPhone,
+        senderName: `${user.firstName} ${user.lastName}`.trim(),
+        senderUsername: user.username, text: text.trim(), time
+      });
+      chat.lastMessage = text.trim(); chat.lastTime = time;
+      await chat.save();
+      io.emit('new_message', msg.toObject());
+      io.emit('chat_preview_updated', { chatId, lastMessage: chat.lastMessage, lastTime: time });
+    } catch (e) { console.error(e); }
+  });
+
+  socket.on('open_private_chat', async ({ myPhone, targetUsername }) => {
+    const me = await User.findOne({ phone: myPhone });
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (!me || !target) return socket.emit('toast_err', 'Пользователь не найден');
+    if (me.phone === target.phone) return socket.emit('toast_err', 'Нельзя создать чат с собой');
+    const pair = [me.phone, target.phone].sort();
+    const chatId = `pm_${pair[0]}_${pair[1]}`;
+    let chat = await Chat.findOne({ chatId });
+    if (!chat) {
+      chat = await Chat.create({
+        chatId, type: 'private', title: `${target.firstName} ${target.lastName}`.trim(),
+        participants: pair, lastMessage: 'Чат создан', lastTime: new Date().toTimeString().slice(0, 5)
+      });
+    }
+    io.to(me.phone).emit('chat_created', chat.toObject());
+    io.to(target.phone).emit('chat_created', chat.toObject());
+    socket.emit('force_open_chat', chat.toObject());
+  });
+
+  socket.on('create_community', async ({ ownerPhone, type, title, username }) => {
+    if (!title || title.trim().length < 2) return socket.emit('toast_err', 'Введите название');
+    const cleanUname = (username || '').replace(/^@/, '').trim();
+    if (cleanUname) {
+      const taken = await Chat.findOne({ username: new RegExp(`^${cleanUname}$`, 'i') });
+      if (taken) return socket.emit('toast_err', 'Этот @username канала уже занят');
+    }
+    const chat = await Chat.create({
+      chatId: `${type}_${Date.now()}`, type, title: title.trim(),
+      username: cleanUname || undefined, ownerPhone,
+      participants: [ownerPhone], lastMessage: type === 'channel' ? 'Канал создан' : 'Группа создана',
+      lastTime: new Date().toTimeString().slice(0, 5)
+    });
+    io.emit('chat_created', chat.toObject());
+    socket.emit('force_open_chat', chat.toObject());
+  });
+
+  socket.on('buy_gift', async ({ buyerPhone, targetUsername, name, emoji, price }) => {
+    const buyer = await User.findOne({ phone: buyerPhone });
+    if (!buyer || buyer.stars < price) return socket.emit('toast_err', 'Недостаточно Stars');
+    let receiver = buyer;
+    if (targetUsername && targetUsername.trim()) {
+      const found = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+      if (!found) return socket.emit('toast_err', 'Получатель не найден');
+      receiver = found;
+    }
+    const randomBg = NFT_BACKGROUNDS[Math.floor(Math.random() * NFT_BACKGROUNDS.length)];
+    const nftItem = {
+      id: Date.now().toString(), name, emoji, bg: randomBg.css, bgName: randomBg.name,
+      number: Math.floor(1 + Math.random() * 9999),
+      from: receiver.phone === buyer.phone ? 'Куплено в магазине' : `Подарок от @${buyer.username}`
+    };
+    buyer.stars -= price;
+    if (receiver.phone === buyer.phone) { buyer.gifts.unshift(nftItem); await buyer.save(); }
+    else {
+      await buyer.save(); receiver.gifts.unshift(nftItem); await receiver.save();
+      io.to(receiver.phone).emit('user_updated', receiver.toObject());
+      io.to(receiver.phone).emit('toast_ok', `🎁 Вам подарили ${emoji} ${name} #${nftItem.number}!`);
+    }
+    socket.emit('user_updated', buyer.toObject());
+    socket.emit('gift_minted', nftItem);
+    io.emit('users_updated', await User.find({}, 'phone firstName lastName username gifts bio frozen').lean());
+  });
+
+  socket.on('update_profile', async ({ phone, firstName, lastName, username, bio }) => {
+    const user = await User.findOne({ phone });
+    if (!user) return;
+    const cleanUser = (username || '').replace(/^@/, '').trim();
+    if (cleanUser && cleanUser.toLowerCase() !== user.username.toLowerCase()) {
+      const taken = await User.findOne({ username: new RegExp(`^${cleanUser}$`, 'i') });
+      if (taken) return socket.emit('toast_err', 'Этот @username уже занят');
+      user.username = cleanUser;
+    }
+    if (firstName) user.firstName = firstName.trim();
+    user.lastName = (lastName || '').trim(); user.bio = (bio || '').trim();
+    await user.save();
+    socket.emit('user_updated', user.toObject());
+    socket.emit('toast_ok', 'Профиль обновлён');
+    io.emit('users_updated', await User.find({}, 'phone firstName lastName username gifts bio frozen').lean());
+  });
+
+  socket.on('admin_check', (p) => {
+    if (p === ADMIN_SECRET) socket.emit('admin_ok');
+    else socket.emit('toast_err', 'Неверный пароль администратора');
+  });
+
+  socket.on('admin_give', async ({ adminPass, targetUsername, stars, ton }) => {
+    if (adminPass !== ADMIN_SECRET) return;
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (!target) return socket.emit('toast_err', 'Пользователь не найден');
+    target.stars += Number(stars) || 0; target.ton += Number(ton) || 0;
+    await target.save();
+    io.to(target.phone).emit('user_updated', target.toObject());
+    socket.emit('toast_ok', `Начислено @${target.username}`);
+  });
+
+  socket.on('admin_freeze', async ({ adminPass, targetUsername, freeze }) => {
+    if (adminPass !== ADMIN_SECRET) return;
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (!target) return socket.emit('toast_err', 'Пользователь не найден');
+    target.set('frozen', freeze, { strict: false });
+    await target.save();
+    if (freeze) io.to(target.phone).emit('account_frozen');
+    socket.emit('toast_ok', freeze ? `❄️ Аккаунт @${target.username} заморожен` : `✅ Аккаунт @${target.username} разморожен`);
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => console.log('MissGram 3.0 running on ' + PORT));
+      
     
