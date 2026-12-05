@@ -166,7 +166,142 @@
     padding: 20px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.5);
   }
 </style>
-</head>
+</head><body>
+<div id="toast"></div>
+
+<div id="frozen-screen" class="screen-overlay hidden" style="z-index:800;">
+  <div class="plane-badge" style="font-size:44px;">❄️</div>
+  <div class="auth-box">
+    <div style="font-size:22px; font-weight:700; margin-bottom:10px;">Аккаунт заморожен</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Ваш аккаунт в MissGram был заморожен администратором.</div>
+    <button class="tg-btn" onclick="logout()">Выйти</button>
+  </div>
+</div>
+
+<div id="auth-screen" class="screen-overlay">
+  <div class="plane-badge">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="planeGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient>
+      </defs>
+      <path d="M21.8 2.6L2.2 10.4C1.5 10.7 1.5 11.7 2.3 12L8.9 14.3L18.4 6.4L11.2 15.6L18.3 20.8C19 21.3 20 20.9 20.2 20L22.9 3.8C23.1 2.9 22.5 2.3 21.8 2.6Z" fill="url(#planeGrad)"/>
+    </svg>
+  </div>
+  <div id="step-phone" class="auth-box">
+    <div style="font-size:24px; font-weight:700; margin-bottom:8px;">MissGram</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Введите номер телефона для входа или регистрации.</div>
+    <input id="inp-phone" class="tg-input" type="tel" value="+888 ">
+    <button class="tg-btn" onclick="requestCode()">Продолжить</button>
+  </div>
+  <div id="step-code" class="auth-box hidden">
+    <div style="font-size:22px; font-weight:700; margin-bottom:8px;" id="code-phone-title">+888...</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Введите 5-значный код из уведомления сверху.</div>
+    <input id="inp-code" class="tg-input" type="number" placeholder="Код из SMS">
+    <button class="tg-btn" onclick="verifyCode()">Подтвердить код</button>
+  </div>
+  <div id="step-pass" class="auth-box hidden">
+    <div style="font-size:22px; font-weight:700; margin-bottom:8px;">Облачный пароль</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Этот номер защищён паролем. Введите его для входа.</div>
+    <input id="inp-login-pass" class="tg-input" type="password" placeholder="Ваш облачный пароль">
+    <button class="tg-btn" onclick="verifyPassword()">Войти в аккаунт</button>
+  </div>
+  <div id="step-reg" class="auth-box hidden">
+    <div style="font-size:22px; font-weight:700; margin-bottom:8px;">Ваши данные</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Укажите имя, @username и придумайте пароль для защиты.</div>
+    <input id="inp-fname" class="tg-input" placeholder="Имя">
+    <input id="inp-lname" class="tg-input" placeholder="Фамилия">
+    <input id="inp-uname" class="tg-input" placeholder="@username">
+    <input id="inp-reg-pass" class="tg-input" type="password" placeholder="Облачный пароль (от 4 символов)">
+    <button class="tg-btn" onclick="completeRegister()">Начать общение</button>
+  </div>
+</div>
+  <div id="tab-chats" class="content">
+  <div class="ios-header">
+    <button class="header-action" onclick="openNewChatModal()">Изм.</button>
+    <div class="header-brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M21.8 2.6L2.2 10.4C1.5 10.7 1.5 11.7 2.3 12L8.9 14.3L18.4 6.4L11.2 15.6L18.3 20.8C19 21.3 20 20.9 20.2 20L22.9 3.8C23.1 2.9 22.5 2.3 21.8 2.6Z" fill="#2ea6ff"/>
+      </svg>
+      <span>MissGram</span>
+    </div>
+    <button class="header-action" style="font-size:20px;" onclick="openNewChatModal()">✎</button>
+  </div>
+  <div class="search-wrap"><input id="chat-search" class="search-bar" placeholder="🔍 Поиск чатов" oninput="renderChats()"></div>
+  <div id="chats-list"></div>
+</div>
+
+<div id="tab-contacts" class="content hidden">
+  <div class="ios-header">
+    <span style="width:40px;"></span>
+    <div class="header-brand"><span>Контакты</span></div>
+    <button class="header-action" style="font-size:22px;" onclick="openNewChatModal()">+</button>
+  </div>
+  <div class="search-wrap"><input id="contact-search" class="search-bar" placeholder="🔍 Поиск по имени или @username" oninput="renderContacts()"></div>
+  <div id="contacts-list"></div>
+</div>
+
+<div id="tab-settings" class="content hidden">
+  <div class="ios-header">
+    <span style="width:50px;"></span>
+    <div class="header-brand"><span>Настройки</span></div>
+    <button class="header-action" onclick="saveProfile()">Готово</button>
+  </div>
+  <div class="ios-group" style="padding:16px;">
+    <div style="font-size:12px; color:var(--text-sec); font-weight:600; margin-bottom:10px; text-transform:uppercase;">Редактировать профиль</div>
+    <input id="set-fname" class="tg-input" placeholder="Имя">
+    <input id="set-lname" class="tg-input" placeholder="Фамилия">
+    <input id="set-uname" class="tg-input" placeholder="@username">
+    <input id="set-bio" class="tg-input" placeholder="О себе (Bio)" style="margin-bottom:0;">
+  </div>
+  <div class="ios-group">
+    <div class="ios-row" onclick="openAdminModal()"><div class="ios-icon" style="background:#2ea6ff;">🔐</div><div style="flex:1; font-weight:500;">Настройки MissGram (Админка)</div><div style="color:var(--text-sec);">›</div></div>
+    <div class="ios-row" onclick="toggleTheme()"><div class="ios-icon" style="background:#f59e0b;">🎨</div><div style="flex:1;">Оформление (Тёмная / Светлая)</div><div style="color:var(--text-sec);">›</div></div>
+    <div class="ios-row" onclick="openNewChatModal()"><div class="ios-icon" style="background:#10b981;">📢</div><div style="flex:1;">Создать группу или канал</div><div style="color:var(--text-sec);">›</div></div>
+  </div>
+  <div class="ios-group">
+    <div class="ios-row" onclick="switchTab('profile')"><div class="ios-icon" style="background:#8b5cf6;">⭐</div><div style="flex:1;">Кошелёк Stars и Магазин NFT</div><div style="color:var(--accent); font-weight:600;" id="set-stars-badge">0 ⭐</div></div>
+    <div class="ios-row" onclick="logout()"><div class="ios-icon" style="background:#ef4444;">🚪</div><div style="flex:1; color:#ef4444; font-weight:500;">Выйти из аккаунта</div></div>
+  </div>
+</div>
+
+<div id="tab-profile" class="content hidden">
+  <div class="ios-header">
+    <span style="width:45px;"></span>
+    <div class="header-brand"><span>Профиль</span></div>
+    <button class="header-action" onclick="switchTab('settings')">Изм.</button>
+  </div>
+  <div class="prof-hero">
+    <div class="avatar" id="prof-avatar" style="width:92px; height:92px; font-size:36px; margin:0 auto 12px;">U</div>
+    <div style="font-size:23px; font-weight:700;" id="prof-name">Имя</div>
+    <div style="color:var(--accent); font-size:13px; margin-top:2px;">в сети</div>
+    <div style="color:var(--text-sec); font-size:14px; margin-top:4px;" id="prof-sub">@username • +888</div>
+    <div style="color:#a5b4fc; font-size:13px; margin-top:6px;" id="prof-bio"></div>
+    <div class="prof-actions">
+      <button class="prof-pill-btn" onclick="openNewChatModal()"><span>💬</span><span>Новый чат</span></button>
+      <button class="prof-pill-btn" onclick="switchTab('settings')"><span>✏️</span><span>Изменить</span></button>
+      <button class="prof-pill-btn" onclick="openAdminModal()"><span>⚙️</span><span>Админка</span></button>
+    </div>
+    <div class="balance-row">
+      <div class="bal-chip">💎 <span id="prof-ton">0</span> TON</div>
+      <div class="bal-chip">⭐ <span id="prof-stars">0</span> Stars</div>
+    </div>
+  </div>
+  <div style="padding: 12px 16px 2px; font-weight:700; font-size:15px;">🎁 Подарки (<span id="my-gifts-count">0</span>)</div>
+  <div id="my-gifts-grid" class="nft-grid"></div>
+  <div style="padding: 14px 16px 2px; font-weight:700; font-size:15px;">🛍 Магазин NFT-подарков</div>
+  <div id="shop-grid" class="nft-grid"></div>
+</div>
+
+<div class="floating-nav">
+  <button id="nav-chats" class="nav-pill active" onclick="switchTab('chats')"><span>💬</span><span>Чаты</span></button>
+  <button id="nav-contacts" class="nav-pill" onclick="switchTab('contacts')"><span>👥</span><span>Контакты</span></button>
+  <button id="nav-settings" class="nav-pill" onclick="switchTab('settings')"><span>⚙️</span><span>Настройки</span></button>
+  <button id="nav-profile" class="nav-pill" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
+</div>
+  
   <script>
 const socket = io();
 let currentUser = null;
