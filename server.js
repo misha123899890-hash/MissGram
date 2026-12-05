@@ -82,7 +82,20 @@ async function getUserChats(phone) {
 }
 
 io.on('connection', (socket) => {
-  socket.on('request_code', ({ phone }) => {
+  socket.on('request_code', ({ phone })  socket.on('auto_login', async ({ phone }) => {
+    if (!phone) return;
+    const user = await User.findOne({ phone });
+    if (user) {
+      if (user.get('frozen')) return socket.emit('account_frozen');
+      socket.join(phone);
+      const chats = await getUserChats(phone);
+      const users = await User.find({}, 'phone firstName lastName username gifts bio frozen').lean();
+      socket.emit('auth_ok', { user: user.toObject(), chats, users });
+    } else {
+      socket.emit('auto_login_failed');
+    }
+  });
+  => {
     const cleanPhone = (phone || '').trim();
     if (cleanPhone.length < 5) return socket.emit('auth_err', 'Введите корректный номер');
     const code = Math.floor(10000 + Math.random() * 90000).toString();
