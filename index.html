@@ -368,6 +368,97 @@
     ['chats', 'profile', 'settings'].forEach(t => { document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab); document.getElementById('nav-' + t).classList.toggle('active', t === tab); });
     document.getElementById('top-title').textContent = { chats: 'MissGram', profile: 'Профиль', settings: 'Настройки' }[tab];
   }
+      function renderChats() {
+    const q = document.getElementById('chat-search').value.trim().toLowerCase().replace('@', ''), list = document.getElementById('chats-list'); list.innerHTML = '';
+    allChats.filter(c => c.title.toLowerCase().includes(q) || (c.username && c.username.toLowerCase().includes(q))).forEach(c => {
+      let title = c.title, otherUser = null;
+      if (c.type === 'private') { otherUser = allUsers.find(u => u.phone === c.participants.find(p => p !== me.phone)); if (otherUser) title = `${otherUser.firstName} ${otherUser.lastName}`.trim(); }
+      const icon = c.type === 'global' ? '🌍' : c.type === 'channel' ? '📢' : c.type === 'group' ? '👥' : title[0].toUpperCase();
+      const div = document.createElement('div'); div.className = 'chat-item';
+      div.onclick = () => openChat({ ...c, displayTitle: title, otherUser });
+      div.innerHTML = `<div class="avatar">${icon}</div><div class="chat-info"><div class="chat-top"><span class="chat-name">${title} ${c.username ? `<small style="color:#64b5ef">@${c.username}</small>` : ''}</span><span class="chat-time">${c.lastTime || ''}</span></div><div class="chat-last">${c.lastMessage || ''}</div></div>`;
+      list.appendChild(div);
+    });
+    if (q.length >= 2) {
+      allUsers.filter(u => u.phone !== me.phone && (u.username.toLowerCase().includes(q) || u.firstName.toLowerCase().includes(q))).forEach(u => {
+        const div = document.createElement('div'); div.className = 'chat-item'; div.onclick = () => openUserProfile(u.username);
+        div.innerHTML = `<div class="avatar" style="background:#38ef7d;color:#000;">${u.firstName[0]}</div><div class="chat-info"><div class="chat-top"><span class="chat-name">${u.firstName} ${u.lastName}</span><span class="chat-time">@${u.username}</span></div><div class="chat-last" style="color:#64b5ef;">Открыть профиль пользователя</div></div>`;
+        list.appendChild(div);
+      });
+    }
+  }
+  function openUserProfile(username) {
+    const u = allUsers.find(x => x.username.toLowerCase() === username.toLowerCase());
+    if (!u) return;
+    document.getElementById('user-profile-view').classList.remove('hidden');
+    document.getElementById('up-avatar').textContent = u.firstName[0].toUpperCase();
+    document.getElementById('up-name').textContent = `${u.firstName} ${u.lastName}`.trim();
+    document.getElementById('up-uname').textContent = `@${u.username}`;
+    document.getElementById('up-bio').textContent = u.bio || 'Нет описания';
+    document.getElementById('up-msg-btn').onclick = () => { document.getElementById('user-profile-view').classList.add('hidden'); socket.emit('open_private_chat', { myPhone: me.phone, targetUsername: u.username }); };
+    document.getElementById('up-gift-btn').onclick = () => { document.getElementById('user-profile-view').classList.add('hidden'); switchTab('profile'); document.getElementById('gift-target-user').value = '@' + u.username; toast(`Выберите подарок в магазине для @${u.username}`); };
+    const grid = document.getElementById('up-gifts-grid'); grid.innerHTML = (u.gifts && u.gifts.length) ? '' : '<div style="grid-column:1/-1;color:var(--text-sec);font-size:13px;">У пользователя пока нет NFT</div>';
+    (u.gifts || []).forEach(g => {
+      const c = document.createElement('div'); c.className = 'nft-card'; c.style.background = g.bg;
+      c.innerHTML = `<div class="nft-badge">#${g.number}</div><div class="nft-emoji">${g.emoji}</div><div style="font-weight:700;font-size:14px;color:#fff;">${g.name}</div><div style="font-size:11px;color:rgba(255,255,255,0.85);">${g.bgName}</div>`;
+      grid.appendChild(c);
+    });
+  }
+  function openRoomHeaderProfile() { if (activeChat && activeChat.otherUser) openUserProfile(activeChat.otherUser.username); }
+  function openChat(chat) {
+    activeChat = chat; document.getElementById('chat-room').classList.remove('hidden');
+    document.getElementById('room-title').textContent = chat.displayTitle || chat.title;
+    document.getElementById('room-avatar').textContent = (chat.displayTitle || chat.title)[0].toUpperCase();
+    document.getElementById('room-sub').textContent = chat.type === 'channel' ? (chat.username ? `@${chat.username} • канал` : 'канал') : chat.type === 'group' ? 'группа' : 'нажмите для профиля';
+    const ro = chat.type === 'channel' && chat.ownerPhone !== me.phone;
+    document.getElementById('chat-input-bar').classList.toggle('hidden', ro); document.getElementById('channel-readonly').classList.toggle('hidden', !ro);
+    document.getElementById('messages-area').innerHTML = ''; socket.emit('load_messages', { chatId: chat.chatId });
+  }
+  function closeChat() { activeChat = null; document.getElementById('chat-room').classList.add('hidden'); }
+  socket.on('chat_messages', ({ chatId, messages }) => { if (activeChat && activeChat.chatId === chatId) { document.getElementById('messages-area').innerHTML = ''; messages.forEach(appendMsg); } });
+  socket.on('new_message', m => { if (activeChat && activeChat.chatId === m.chatId) appendMsg(m); });
+  socket.on('chat_created', c => { if (!allChats.some(x => x.chatId === c.chatId)) { allChats.unshift(c); renderChats(); } });
+  socket.on('force_open_chat', c => { document.getElementById('modal-new-chat').classList.add('hidden'); openChat(c); });
+  socket.on('chat_preview_updated', ({ chatId, lastMessage, lastTime }) => { const c = allChats.find(x => x.chatId === chatId); if (c) { c.lastMessage = lastMessage; c.lastTime = lastTime; renderChats(); } });
+  function appendMsg(m) {
+    const area = document.getElementById('messages-area'), isMe = m.senderPhone === me.phone, div = document.createElement('div');
+    div.className = `bubble ${isMe ? 'out' : 'in'}`;
+    div.innerHTML = `${!isMe && activeChat.type !== 'channel' ? `<div class="bubble-sender" onclick="openUserProfile('${m.senderUsername}')">${m.senderName} (@${m.senderUsername})</div>` : ''}<div>${m.text}</div><div class="bubble-meta">${m.time} ${isMe ? '✓✓' : ''}</div>`;
+    area.appendChild(div); area.scrollTop = area.scrollHeight;
+  }
+  function sendMsg() { const i = document.getElementById('msg-input'); if (i.value.trim() && activeChat) { socket.emit('send_message', { chatId: activeChat.chatId, senderPhone: me.phone, text: i.value }); i.value = ''; } }
+  function openNewChatModal() { document.getElementById('modal-new-chat').classList.remove('hidden'); }
+  function startPrivateChat() { socket.emit('open_private_chat', { myPhone: me.phone, targetUsername: document.getElementById('pm-username').value }); }
+  function createCommunity() { socket.emit('create_community', { ownerPhone: me.phone, type: document.getElementById('comm-type').value, title: document.getElementById('comm-title').value, username: document.getElementById('comm-uname').value }); }
+  function renderGifts() {
+    document.getElementById('my-gifts-count').textContent = me.gifts.length;
+    const mg = document.getElementById('my-gifts-grid'); mg.innerHTML = me.gifts.length ? '' : '<div style="grid-column:1/-1;color:var(--text-sec);font-size:13px;">Нет коллекционных NFT</div>';
+    me.gifts.forEach(g => {
+      const c = document.createElement('div'); c.className = 'nft-card'; c.style.background = g.bg;
+      c.innerHTML = `<div class="nft-badge">#${g.number}</div><div class="nft-emoji">${g.emoji}</div><div style="font-weight:700;font-size:14px;color:#fff;">${g.name}</div><div style="font-size:11px;color:rgba(255,255,255,0.85);">${g.bgName}</div><div style="font-size:10px;color:rgba(255,255,255,0.7);">${g.from}</div>`;
+      mg.appendChild(c);
+    });
+    const sg = document.getElementById('shop-grid'); sg.innerHTML = '';
+    SHOP_GIFTS.forEach(g => {
+      const c = document.createElement('div'); c.className = 'nft-card';
+      c.onclick = () => { selectedGift = g; document.getElementById('gift-modal-emoji').textContent = g.emoji; document.getElementById('gift-modal-title').textContent = g.name; document.getElementById('gift-modal-price').textContent = `⭐ ${g.price}`; document.getElementById('modal-gift').classList.remove('hidden'); };
+      c.innerHTML = `<div class="nft-emoji">${g.emoji}</div><div style="font-weight:600;font-size:14px;">${g.name}</div><div style="color:#ffd200;font-weight:600;font-size:13px;margin-top:4px;">⭐ ${g.price}</div>`;
+      sg.appendChild(c);
+    });
+  }
+  function confirmBuyGift() { if (selectedGift) { socket.emit('buy_gift', { buyerPhone: me.phone, targetUsername: document.getElementById('gift-target-user').value, name: selectedGift.name, emoji: selectedGift.emoji, price: selectedGift.price }); document.getElementById('modal-gift').classList.add('hidden'); } }
+  socket.on('gift_minted', nft => toast(`🎉 Получен NFT <b>${nft.emoji} ${nft.name} #${nft.number}</b> (${nft.bgName})!`));
+  function saveProfile() { socket.emit('update_profile', { phone: me.phone, firstName: document.getElementById('set-fname').value, lastName: document.getElementById('set-lname').value, username: document.getElementById('set-uname').value, bio: document.getElementById('set-bio').value }); }
+  function toggleTheme() { document.body.classList.toggle('light'); }
+  function openAdminModal() { document.getElementById('modal-admin').classList.remove('hidden'); }
+  function checkAdmin() { adminUnlockedPass = document.getElementById('admin-pass').value; socket.emit('admin_check', adminUnlockedPass); }
+  socket.on('admin_ok', () => { document.getElementById('admin-login-box').classList.add('hidden'); document.getElementById('admin-panel-box').classList.remove('hidden'); });
+  function adminGive() { socket.emit('admin_give', { adminPass: adminUnlockedPass, targetUsername: document.getElementById('adm-target').value, stars: document.getElementById('adm-stars').value, ton: document.getElementById('adm-ton').value }); }
+  function adminFreeze(freeze) { socket.emit('admin_freeze', { adminPass: adminUnlockedPass, targetUsername: document.getElementById('adm-target').value, freeze }); }
+</script>
+</body>
+</html>
+
     
   
   
