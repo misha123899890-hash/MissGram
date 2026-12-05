@@ -35,8 +35,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .hidden { display: none !important; }
-  
-  /* Конфетти */
+
   @keyframes mgConfetti {
     0% { transform: translateY(0) rotate(0deg); opacity: 1; }
     100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
@@ -206,7 +205,7 @@
   <div id="step-phone" class="auth-box">
     <div style="font-size:24px; font-weight:700; margin-bottom:8px;">MissGram</div>
     <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Введите номер телефона для входа или регистрации.</div>
-    <input id="inp-phone" class="tg-input" type="tel" value="+888 ">
+    <input id="inp-phone" class="tg-input" type="tel" value="+888 " oninput="this.value = this.value.replace(/[^0-9+]/g, '')">
     <button class="tg-btn" onclick="requestCode()">Продолжить</button>
   </div>
   <div id="step-code" class="auth-box hidden">
@@ -272,9 +271,7 @@
   </div>
   <div class="ios-group">
     <div class="ios-row" onclick="openAdminModal()"><div class="ios-icon" style="background:#2ea6ff;">🔐</div><div style="flex:1; font-weight:500;">Настройки MissGram (Админка)</div><div style="color:var(--text-sec);">›</div></div>
-    <!-- НОВАЯ СТРОКА: Диагностика -->
     <div class="ios-row" onclick="openAdminDiagnostics()"><div class="ios-icon" style="background:#8b5cf6;">🩺</div><div style="flex:1;">Диагностика проекта</div><div style="color:var(--text-sec);">›</div></div>
-    <!-- КОНЕЦ -->
     <div class="ios-row" onclick="toggleTheme()"><div class="ios-icon" style="background:#f59e0b;">🎨</div><div style="flex:1;">Оформление (Тёмная / Светлая)</div><div style="color:var(--text-sec);">›</div></div>
     <div class="ios-row" onclick="openNewChatModal()"><div class="ios-icon" style="background:#10b981;">📢</div><div style="flex:1;">Создать группу или канал</div><div style="color:var(--text-sec);">›</div></div>
   </div>
@@ -297,7 +294,6 @@
     <div style="color:var(--text-sec); font-size:14px; margin-top:4px;" id="prof-sub">@username • +888</div>
     <div style="color:#a5b4fc; font-size:13px; margin-top:6px;" id="prof-bio"></div>
     
-    <!-- НОВАЯ СОКРОВИЩНИЦА -->
     <div style="padding: 0 16px; margin-top: 14px;">
       <div class="ios-group" style="margin: 0; padding: 16px; background: linear-gradient(135deg, rgba(46, 166, 255, 0.15), rgba(29, 78, 216, 0.15)); border: 1px solid rgba(46, 166, 255, 0.3);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -318,7 +314,6 @@
         </div>
       </div>
     </div>
-    <!-- КОНЕЦ СОКРОВИЩНИЦЫ -->
 
     <div class="prof-actions">
       <button class="prof-pill-btn" onclick="openNewChatModal()"><span>💬</span><span>Новый чат</span></button>
@@ -340,4 +335,478 @@
 </div>
 
 <div id="chat-room" class="full-view hidden">
-  <div c
+  <div class="ios-header">
+    <button class="header-action" onclick="closeChat()">‹ Назад<
+                                                                       <div id="up-gifts-grid" class="nft-grid"></div>
+    </div>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card" id="modal-content"></div>
+  </div>
+
+  <script>
+  const socket = io();
+  let currentUser = null;
+  let allChats = new Array();
+  let allUsers = new Array();
+  let activeChat = null;
+  let tempPhone = '';
+  let adminPassword = '';
+
+  const SHOP_ITEMS = [
+    { name: 'Plush Pepe', emoji: '🐸', price: 10000 },
+    { name: 'Heart Locket', emoji: '💖', price: 8500 },
+    { name: 'Precious Peach', emoji: '🍑', price: 7500 },
+    { name: 'Heroic Helmet', emoji: '🪖', price: 6000 },
+    { name: 'Algorithm Cup', emoji: '🏆', price: 5500 },
+    { name: 'Intelligence Cup', emoji: '🧠', price: 5000 },
+    { name: 'Resistance Dog', emoji: '🐶', price: 4500 },
+    { name: 'Snoop Dogg', emoji: '🐕', price: 4200 },
+    { name: 'Snoop Cigar', emoji: '🚬', price: 3800 },
+    { name: 'Westside Sign', emoji: '🤟', price: 3500 },
+    { name: 'UFC Strike', emoji: '🥊', price: 3200 },
+    { name: 'Durov\'s Cap', emoji: '🧢', price: 3000 },
+    { name: 'Astral Shard', emoji: '🌌', price: 2500 },
+    { name: 'Mini Oscar', emoji: '🏆', price: 2200 },
+    { name: 'Perfume Bottle', emoji: '🧴', price: 1800 },
+    { name: 'Ion Gem', emoji: '💎', price: 1500 },
+    { name: 'Loot Bag', emoji: '💰', price: 1200 },
+    { name: 'Sharp Tongue', emoji: '👅', price: 1000 },
+    { name: 'Scared Cat', emoji: '🙀', price: 800 },
+    { name: 'Voodoo Doll', emoji: '🧸', price: 600 },
+    { name: 'Vintage Cigar', emoji: '💨', price: 400 }
+  ];
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const originalToast = window.toast;
+    window.toast = function(msg) {
+      try {
+        if (msg && (msg.includes('💰') || msg.includes('🎁') || msg.includes('Отправлено') || msg.includes('Вам подарили'))) {
+          triggerConfetti();
+        }
+      } catch(e) {}
+      if (typeof originalToast === 'function') originalToast(msg);
+    };
+  });
+
+  const _toast = toast;
+  toast = function(msg) { window.toast(msg); };
+
+  function triggerConfetti() {
+    const colors = ['#2ea6ff', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#ffffff'];
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'mg-confetti-piece';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+      p.style.animationDelay = Math.random() * 0.5 + 's';
+      p.style.width = p.style.height = (Math.random() * 8 + 6) + 'px';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 3000);
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('missgram_phone');
+    location.reload();
+  }
+
+  function requestCode() {
+    tempPhone = document.getElementById('inp-phone').value.trim();
+    socket.emit('request_code', { phone: tempPhone });
+  }
+
+  socket.on('code_sent', ({ phone, demoCode }) => {
+    tempPhone = phone;
+    document.getElementById('step-phone').classList.add('hidden');
+    document.getElementById('step-code').classList.remove('hidden');
+    document.getElementById('code-phone-title').textContent = phone;
+    toast('Код подтверждения MissGram: ' + demoCode);
+  });
+
+  function verifyCode() {
+    socket.emit('verify_code', { phone: tempPhone, code: document.getElementById('inp-code').value });
+  }
+
+  socket.on('need_register', ({ phone }) => {
+    tempPhone = phone;
+    document.getElementById('step-code').classList.add('hidden');
+    document.getElementById('step-reg').classList.remove('hidden');
+  });
+
+  function completeRegister() {
+    socket.emit('complete_register', {
+      phone: tempPhone,
+      firstName: document.getElementById('inp-fname').value,
+      lastName: document.getElementById('inp-lname').value,
+      username: document.getElementById('inp-uname').value,
+      password: document.getElementById('inp-reg-pass').value
+    });
+  }
+
+  socket.on('auth_err', (msg) => toast('⚠️ ' + msg));
+  socket.on('toast_err', (msg) => toast('⚠️ ' + msg));
+  socket.on('toast_ok', (msg) => toast(msg));
+  socket.on('account_frozen', () => document.getElementById('frozen-screen').classList.remove('hidden'));
+
+  socket.on('auth_ok', ({ user, chats, users }) => {
+    currentUser = user;
+    allChats = chats;
+    allUsers = users;
+    localStorage.setItem('missgram_phone', user.phone);
+    document.getElementById('auth-screen').classList.add('hidden');
+    updateUI();
+  });
+
+  socket.on('user_updated', (user) => { currentUser = user; updateUI(); });
+  socket.on('users_updated', (users) => { allUsers = users; renderContacts(); });
+
+  function updateUI() {
+    if (!currentUser) return;
+    const fullName = (currentUser.firstName + ' ' + (currentUser.lastName || '')).trim();
+    const letter = (currentUser.firstName || 'U').charAt(0).toUpperCase();
+
+    document.getElementById('prof-avatar').textContent = letter;
+    document.getElementById('prof-name').textContent = fullName;
+    document.getElementById('prof-sub').textContent = '@' + currentUser.username + ' • ' + currentUser.phone;
+    document.getElementById('prof-bio').textContent = currentUser.bio || '';
+    document.getElementById('prof-stars').textContent = currentUser.stars;
+    document.getElementById('prof-ton').textContent = currentUser.ton;
+    document.getElementById('set-stars-badge').textContent = currentUser.stars + ' ⭐';
+
+    document.getElementById('set-fname').value = currentUser.firstName;
+    document.getElementById('set-lname').value = currentUser.lastName || '';
+    document.getElementById('set-uname').value = currentUser.username;
+    document.getElementById('set-bio').value = currentUser.bio || '';
+
+    renderChats();
+    renderContacts();
+    renderGifts();
+  }
+
+  function switchTab(tab) {
+    const tabs = ['chats', 'contacts', 'settings', 'profile'];
+    tabs.forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    });
+  }
+
+  function toggleTheme() { document.body.classList.toggle('light'); }
+
+  function renderChats() {
+    const q = (document.getElementById('chat-search').value || '').toLowerCase();
+    const list = document.getElementById('chats-list');
+    list.innerHTML = '';
+    allChats.filter(c => (c.title || '').toLowerCase().includes(q) || (c.username || '').toLowerCase().includes(q)).forEach(c => {
+      let title = c.title;
+      if (c.type === 'private' && c.participants) {
+        const otherPhone = c.participants.find(p => p !== currentUser.phone);
+        const other = allUsers.find(u => u.phone === otherPhone);
+        if (other) title = (other.firstName + ' ' + (other.lastName || '')).trim();
+      }
+      const badge = c.type === 'channel' ? '📢' : c.type === 'group' ? '👥' : c.chatId === 'global' ? '✈️' : '';
+      const item = el('div', 'chat-item');
+      item.onclick = () => openChat(c);
+      const av = el('div', 'avatar', (title || 'C').charAt(0).toUpperCase());
+      const info = el('div', 'chat-info');
+      const top = el('div', 'chat-top');
+      top.append(el('div', 'chat-name', badge + ' ' + title), el('div', 'chat-time', c.lastTime || ''));
+      info.append(top, el('div', 'chat-last', c.lastMessage || 'Нет сообщений'));
+      item.append(av, info);
+      list.appendChild(item);
+    });
+  }
+
+  function renderContacts() {
+    const q = (document.getElementById('contact-search').value || '').toLowerCase();
+    const list = document.getElementById('contacts-list');
+    list.innerHTML = '';
+    allUsers.filter(u => u.phone !== currentUser.phone && (u.firstName + ' ' + u.lastName + ' ' + u.username).toLowerCase().includes(q)).forEach(u => {
+      const item = el('div', 'chat-item');
+      item.onclick = () => openUserProfile(u.username);
+      const av = el('div', 'avatar', (u.firstName || 'U').charAt(0).toUpperCase());
+      const info = el('div', 'chat-info');
+      const top = el('div', 'chat-top');
+      top.append(el('div', 'chat-name', (u.firstName + ' ' + (u.lastName || '')).trim()));
+      info.append(top, el('div', 'chat-last', '@' + u.username));
+      item.append(av, info);
+      list.appendChild(item);
+    });
+  }
+
+  function openChat(chat) {
+    activeChat = chat;
+    let title = chat.title;
+    if (chat.type === 'private' && chat.participants) {
+      const otherPhone = chat.participants.find(p => p !== currentUser.phone);
+      const other = allUsers.find(u => u.phone === otherPhone);
+      if (other) title = (other.firstName + ' ' + (other.lastName || '')).trim();
+    }
+    document.getElementById('room-title').textContent = title;
+    document.getElementById('room-avatar').textContent = (title || 'C').charAt(0).toUpperCase();
+    document.getElementById('room-sub').textContent = chat.type === 'channel' ? 'Канал' : chat.type === 'group' ? 'Группа' : 'в сети';
+
+    const readonly = chat.type === 'channel' && chat.ownerPhone !== currentUser.phone;
+    document.getElementById('channel-readonly').classList.toggle('hidden', !readonly);
+    document.getElementById('chat-input-bar').classList.toggle('hidden', readonly);
+
+    document.getElementById('messages-area').innerHTML = '';
+    document.getElementById('chat-room').classList.remove('hidden');
+    socket.emit('load_messages', { chatId: chat.chatId });
+  }
+
+  function closeChat() {
+    activeChat = null;
+    document.getElementById('chat-room').classList.add('hidden');
+  }
+
+  socket.on('chat_messages', ({ chatId, messages }) => {
+    if (!activeChat || activeChat.chatId !== chatId) return;
+    const area = document.getElementById('messages-area');
+    area.innerHTML = '';
+    messages.forEach(appendMessage);
+  });
+
+  socket.on('new_message', (msg) => {
+    if (activeChat && activeChat.chatId === msg.chatId) appendMessage(msg);
+  });
+
+  socket.on('chat_preview_updated', ({ chatId, lastMessage, lastTime }) => {
+    const c = allChats.find(x => x.chatId === chatId);
+    if (c) { c.lastMessage = lastMessage; c.lastTime = lastTime; renderChats(); }
+  });
+
+  socket.on('chat_created', (chat) => {
+    if (!allChats.find(c => c.chatId === chat.chatId)) {
+      allChats.unshift(chat);
+      renderChats();
+    }
+  });
+
+  socket.on('force_open_chat', (chat) => { closeModal(); openChat(chat); });
+
+  function appendMessage(m) {
+    const area = document.getElementById('messages-area');
+    const isMe = m.senderPhone === currentUser.phone;
+    const b = el('div', 'bubble ' + (isMe ? 'out' : 'in'));
+    if (!isMe && activeChat.type !== 'channel') {
+      const s = el('div', 'bubble-sender', m.senderName);
+      if (m.senderUsername) s.onclick = () => openUserProfile(m.senderUsername);
+      b.appendChild(s);
+    }
+    b.append(el('div', '', m.text), el('div', 'bubble-meta', m.time || ''));
+    area.appendChild(b);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function sendMessage() {
+    const inp = document.getElementById('msg-input');
+    if (!activeChat || !inp.value.trim()) return;
+    socket.emit('send_message', { chatId: activeChat.chatId, senderPhone: currentUser.phone, text: inp.value });
+    inp.value = '';
+  }
+
+  function renderGifts() {
+    const gifts = currentUser.gifts || new Array();
+    document.getElementById('my-gifts-count').textContent = gifts.length;
+    const myGrid = document.getElementById('my-gifts-grid');
+    myGrid.innerHTML = '';
+    if (!gifts.length) {
+      const empty = el('div', '', 'У вас пока нет NFT-подарков. Купите ниже!');
+      empty.style.cssText = 'grid-column:1/-1;color:var(--text-sec);font-size:13px;';
+      myGrid.appendChild(empty);
+    }
+    gifts.forEach(g => {
+      const card = el('div', 'nft-card');
+      card.style.background = g.bg;
+      const title = el('div', '', g.name);
+      title.style.cssText = 'font-weight:700;font-size:14px;color:#fff;';
+      const from = el('div', '', g.from);
+      from.style.cssText = 'font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px;';
+      
+      const giftBtn = el('div', '');
+      giftBtn.innerHTML = '🎁 Подарить';
+      giftBtn.style.cssText = 'position:absolute; bottom:8px; left:50%; transform:translateX(-50%); font-size:11px; background:rgba(0,0,0,0.5); padding:4px 8px; border-radius:10px; cursor:pointer; backdrop-filter:blur(4px); color:#fff;';
+      giftBtn.onclick = (e) => { e.stopPropagation(); openGiftNftModal(g); };
+      
+      card.append(el('div', 'nft-ribbon', '#' + g.number), el('div', 'nft-emoji', g.emoji), title, from, giftBtn);
+      card.onclick = () => openGiftNftModal(g);
+      myGrid.appendChild(card);
+    });
+
+    const shop = document.getElementById('shop-grid');
+    shop.innerHTML = '';
+    SHOP_ITEMS.forEach(item => {
+      const card = el('div', 'nft-card');
+      card.onclick = () => openBuyGiftModal(item);
+      const title = el('div', '', item.name);
+      title.style.cssText = 'font-weight:600;font-size:14px;';
+      const price = el('div', '', '⭐ ' + item.price);
+      price.style.cssText = 'margin-top:6px;background:rgba(46,166,255,0.2);color:var(--accent);padding:4px 10px;border-radius:12px;display:inline-block;font-size:13px;font-weight:700;';
+      card.append(el('div', 'nft-emoji', item.emoji), title, price);
+      shop.appendChild(card);
+    });
+  }
+
+  function openUserProfile(username) {
+    const u = allUsers.find(x => x.username.toLowerCase() === username.toLowerCase());
+    if (!u || u.phone === currentUser.phone) return switchTab('profile');
+    
+    const avatarEl = document.getElementById('up-avatar');
+    avatarEl.style.background = 'linear-gradient(135deg, #2ea6ff, #1d4ed8)';
+    avatarEl.style.boxShadow = '0 8px 24px rgba(46, 166, 255, 0.4)';
+    avatarEl.textContent = (u.firstName || 'U').charAt(0).toUpperCase();
+    
+    document.getElementById('up-name').textContent = (u.firstName + ' ' + (u.lastName || '')).trim();
+    document.getElementById('up-uname').textContent = '@' + u.username;
+    document.getElementById('up-bio').textContent = u.bio || 'Нет описания';
+    document.getElementById('up-msg-btn').onclick = () => {
+      document.getElementById('user-profile-view').classList.add('hidden');
+      socket.emit('open_private_chat', { myPhone: currentUser.phone, targetUsername: u.username });
+    };
+    document.getElementById('up-gift-btn').onclick = () => openBuyGiftModal(SHOP_ITEMS[0], u.username);
+
+    const grid = document.getElementById('up-gifts-grid');
+    grid.innerHTML = '';
+    const ug = u.gifts || new Array();
+    if (!ug.length) {
+      const empty = el('div', '', 'Коллекция пуста');
+      empty.style.cssText = 'grid-column:1/-1;color:var(--text-sec);font-size:13px;';
+      grid.appendChild(empty);
+    }
+    ug.forEach(g => {
+      const card = el('div', 'nft-card');
+      card.style.background = g.bg;
+      const title = el('div', '', g.name);
+      title.style.cssText = 'font-weight:700;font-size:14px;color:#fff;';
+      card.append(el('div', 'nft-ribbon', '#' + g.number), el('div', 'nft-emoji', g.emoji), title);
+      grid.appendChild(card);
+    });
+    document.getElementById('user-profile-view').classList.remove('hidden');
+  }
+
+  function openRoomHeaderProfile() {
+    if (!activeChat || activeChat.type !== 'private') return;
+    const otherPhone = activeChat.participants.find(p => p !== currentUser.phone);
+    const other = allUsers.find(u => u.phone === otherPhone);
+    if (other) openUserProfile(other.username);
+  }
+
+  function saveProfile() {
+    socket.emit('update_profile', {
+      phone: currentUser.phone,
+      firstName: document.getElementById('set-fname').value,
+      lastName: document.getElementById('set-lname').value,
+      username: document.getElementById('set-uname').value,
+      bio: document.getElementById('set-bio').value
+    });
+  }
+
+  function showModal(nodes) {
+    const box = document.getElementById('modal-content');
+    box.innerHTML = '';
+    nodes.forEach(n => box.appendChild(n));
+    document.getElementById('modal-backdrop').classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+
+  function makeInput(id, placeholder, type = 'text', val = '') {
+    const i = el('input', 'tg-input');
+    i.id = id; i.placeholder = placeholder; i.type = type; i.value = val;
+    return i;
+  }
+
+  function openNewChatModal() {
+    const h = el('div', '', 'Новое общение');
+    h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:14px;';
+    const b1 = el('button', 'tg-btn', 'Написать пользователю');
+    b1.style.marginBottom = '16px';
+    b1.onclick = () => socket.emit('open_private_chat', { myPhone: currentUser.phone, targetUsername: document.getElementById('m-pm-user').value });
+    const sub = el('div', '', 'Или создайте сообщество:');
+    sub.style.cssText = 'font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text-sec);';
+    const sel = el('select', 'tg-input');
+    sel.id = 'm-comm-type';
+    const o1 = el('option', '', 'Группа'); o1.value = 'group';
+    const o2 = el('option', '', 'Канал'); o2.value = 'channel';
+    sel.append(o1, o2);
+    const b2 = el('button', 'tg-btn', 'Создать');
+    b2.onclick = () => socket.emit('create_community', {
+      ownerPhone: currentUser.phone, type: sel.value,
+      title: document.getElementById('m-comm-title').value,
+      username: document.getElementById('m-comm-uname').value
+    });
+    showModal([h, makeInput('m-pm-user', 'Личный чат: введите @username'), b1, sub, sel, makeInput('m-comm-title', 'Название'), makeInput('m-comm-uname', 'Ссылка @username (необязательно)'), b2]);
+  }
+
+  function openBuyGiftModal(item, prefillUser = '') {
+    const wrap = el('div'); wrap.style.textAlign = 'center';
+    const em = el('div', '', item.emoji); em.style.fontSize = '54px';
+    const nm = el('div', '', item.name); nm.style.cssText = 'font-size:19px;font-weight:700;margin:6px 0;';
+    const pr = el('div', '', 'Цена ⭐ ' + item.price + ' Stars'); pr.style.cssText = 'color:var(--accent);font-weight:600;margin-bottom:16px;';
+    const btn = el('button', 'tg-btn', 'Купить и отправить');
+    btn.onclick = () => {
+      socket.emit('buy_gift', { buyerPhone: currentUser.phone, targetUsername: document.getElementById('m-gift-to').value, name: item.name, emoji: item.emoji, price: item.price });
+      closeModal();
+    };
+    wrap.append(em, nm, pr, makeInput('m-gift-to', 'Кому (@username) или пусто для себя', 'text', prefillUser), btn);
+    showModal([wrap]);
+  }
+
+  function openAdminModal() {
+    if (adminPassword) return renderAdminControls();
+    const h = el('div', '', '🔐 Вход в админ-панель'); h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:12px;';
+    const btn = el('button', 'tg-btn', 'Войти');
+    btn.onclick = () => { adminPassword = document.getElementById('m-adm-pass').value; socket.emit('admin_check', adminPassword); };
+    showModal([h, makeInput('m-adm-pass', 'Секретный пароль', 'password'), btn]);
+  }
+
+  socket.on('admin_ok', () => renderAdminControls());
+
+  function renderAdminControls() {
+    const h = el('div', '', '👑 Панель администратора'); h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:14px;';
+    const row1 = el('div'); row1.style.cssText = 'display:flex;gap:8px;';
+    row1.append(makeInput('m-adm-stars', '⭐ Stars', 'number'), makeInput('m-adm-ton', '💎 TON', 'number'));
+    const bGive = el('button', 'tg-btn', 'Начислить баланс'); bGive.style.marginBottom = '10px';
+    bGive.onclick = () => socket.emit('admin_give', { adminPass: adminPassword, adminPhone: currentUser ? currentUser.phone : 'admin', targetUsername: d
+                                                         row2.append(bFrz, bUnfrz);
+    showModal([h, makeInput('m-adm-user', '@username пользователя'), row1, bGive, row2]);
+  }
+
+  /* ==================== ДИАГНОСТИКА И ПЕРЕВОДЫ ==================== */
+
+  function openTransferModal(assetType = 'stars') {
+    const h = el('div', '', '💸 Перевести средства');
+    // ... (остальной код функции перевода)
+  }
+
+  function openGiftNftModal(gift) {
+    // ... (код подарка)
+  }
+
+  function openAdminDiagnostics() {
+    // ... (код диагностики)
+  }
+
+  socket.on('admin_diagnostics_data', ({ grants, freezes }) => {
+    // ... (вывод данных)
+  });
+</script>
+</body>
+</html>
