@@ -120,5 +120,109 @@
   .modal-card { background: var(--bg-sec); width: 100%; max-width: 360px; border-radius: 18px; padding: 20px; border: 1px solid rgba(255,255,255,0.08); }
 </style>
 </head>
+  <body>
+<div id="toast"></div>
+
+<div id="auth-screen">
+  <div class="tg-logo">✈️</div>
+  <div id="step-phone" class="auth-box">
+    <div class="auth-title">Ваш номер телефона</div>
+    <div class="auth-sub">Проверьте код страны и введите свой номер телефона для входа в MissGram.</div>
+    <input id="inp-phone" class="tg-input" type="tel" placeholder="+888 0000 0000" value="+888 ">
+    <button class="tg-btn" onclick="requestCode()">Продолжить</button>
+  </div>
+  <div id="step-code" class="auth-box hidden">
+    <div class="auth-title" id="code-phone-title">+888...</div>
+    <div class="auth-sub">Мы отправили SMS с кодом подтверждения в системное уведомление сверху.</div>
+    <input id="inp-code" class="tg-input" type="number" placeholder="Код из SMS (5 цифр)">
+    <button class="tg-btn" onclick="verifyCode()">Подтвердить код</button>
+  </div>
+  <div id="step-reg" class="auth-box hidden">
+    <div class="auth-title">Ваши данные</div>
+    <div class="auth-sub">Укажите имя и займите свободный @username, чтобы друзья могли вас найти.</div>
+    <input id="inp-fname" class="tg-input" placeholder="Имя (обязательно)">
+    <input id="inp-lname" class="tg-input" placeholder="Фамилия (необязательно)">
+    <input id="inp-uname" class="tg-input" placeholder="@username">
+    <button class="tg-btn" onclick="completeRegister()">Начать общение</button>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-title" id="top-title">MissGram</div>
+  <div style="font-size:13px; color:#64b5ef; font-weight:600;" id="top-balance">⭐ 0 • 💎 0</div>
+</div>
+
+<div id="tab-chats" class="content">
+  <div style="padding: 8px 12px; background: var(--header);">
+    <input id="chat-search" class="search-bar" placeholder="🔍 Поиск чатов или @username..." oninput="renderChats()">
+  </div>
+  <div id="chats-list"></div>
+  <button class="fab" onclick="openNewChatModal()">✎</button>
+</div>
+
+<div id="tab-profile" class="content hidden">
+  <div style="text-align:center; padding: 24px 16px; background: var(--bg-sec);">
+    <div class="avatar" id="prof-avatar" style="width:82px; height:82px; font-size:32px; margin:0 auto 12px;">U</div>
+    <div style="font-size:21px; font-weight:600;" id="prof-name">Имя</div>
+    <div style="color:var(--text-sec); font-size:14px; margin-top:4px;" id="prof-sub">@username • +888</div>
+    <div style="display:flex; justify-content:center; gap:16px; margin-top:14px;">
+      <div style="background:var(--bg); padding:8px 16px; border-radius:12px;">⭐ <b id="prof-stars">0</b> Stars</div>
+      <div style="background:var(--bg); padding:8px 16px; border-radius:12px;">💎 <b id="prof-ton">0</b> TON</div>
+    </div>
+  </div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🎁 МОИ КОЛЛЕКЦИОННЫЕ NFT (<span id="my-gifts-count">0</span>)</div>
+  <div id="my-gifts-grid" class="nft-grid"></div>
+  <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🛍 МАГАЗИН ПОДАРКОВ TELEGRAM</div>
+  <div id="shop-grid" class="nft-grid"></div>
+</div>
+
+<div id="tab-settings" class="content hidden">
+  <div class="settings-section">
+    <div style="padding:16px;">
+      <div style="font-size:13px; color:var(--accent); font-weight:600; margin-bottom:10px;">АККАУНТ И ПРОФИЛЬ</div>
+      <input id="set-fname" class="tg-input" placeholder="Имя">
+      <input id="set-lname" class="tg-input" placeholder="Фамилия">
+      <input id="set-uname" class="tg-input" placeholder="@username">
+      <input id="set-bio" class="tg-input" placeholder="О себе (Bio)">
+      <button class="tg-btn" onclick="saveProfile()">Сохранить изменения</button>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-row" onclick="toggleTheme()">
+      <div class="settings-icon" style="background:#5288c1;">🎨</div>
+      <div style="flex:1;">Оформление (Тёмная / Светлая тема)</div>
+      <div style="color:var(--text-sec);">Сменить</div>
+    </div>
+    <div class="settings-row" onclick="openAdminModal()">
+      <div class="settings-icon" style="background:#e53935;">🔐</div>
+      <div style="flex:1; font-weight:500;">Панель администратора</div>
+      <div style="color:var(--text-sec);">›</div>
+    </div>
+    <div class="settings-row" onclick="logout()">
+      <div class="settings-icon" style="background:#708499;">🚪</div>
+      <div style="flex:1; color:#ff595a;">Выйти из аккаунта</div>
+    </div>
+  </div>
+</div>
+
+<div id="chat-room" class="hidden">
+  <div class="header">
+    <button onclick="closeChat()" style="background:none; border:none; color:var(--accent); font-size:24px; cursor:pointer;">←</button>
+    <div class="avatar" id="room-avatar" style="width:38px; height:38px; font-size:15px;">M</div>
+    <div style="flex:1; min-width:0;">
+      <div style="font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="room-title">Чат</div>
+      <div style="font-size:12px; color:#64b5ef;" id="room-sub">в сети</div>
+    </div>
+  </div>
+  <div id="messages-area" class="messages-area"></div>
+  <div id="channel-readonly" class="hidden" style="padding:12px; text-align:center; background:var(--header); color:var(--text-sec); font-size:13px;">
+    Только владелец канала может публиковать посты
+  </div>
+  <div id="chat-input-bar" class="chat-input-bar">
+    <input id="msg-input" class="search-bar" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMsg()">
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+    
   
  
