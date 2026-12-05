@@ -454,5 +454,132 @@ function renderGifts() {
     shop.appendChild(card);
   });
 }
+    function openUserProfile(username) {
+  const u = allUsers.find(x => x.username.toLowerCase() === username.toLowerCase());
+  if (!u || u.phone === currentUser.phone) return switchTab('profile');
+  document.getElementById('up-avatar').textContent = (u.firstName || 'U').charAt(0).toUpperCase();
+  document.getElementById('up-name').textContent = (u.firstName + ' ' + (u.lastName || '')).trim();
+  document.getElementById('up-uname').textContent = '@' + u.username;
+  document.getElementById('up-bio').textContent = u.bio || 'Нет описания';
+  document.getElementById('up-msg-btn').onclick = () => {
+    document.getElementById('user-profile-view').classList.add('hidden');
+    socket.emit('open_private_chat', { myPhone: currentUser.phone, targetUsername: u.username });
+  };
+  document.getElementById('up-gift-btn').onclick = () => openBuyGiftModal(SHOP_ITEMS.at(0), u.username);
+
+  const grid = document.getElementById('up-gifts-grid');
+  grid.innerHTML = '';
+  const ug = u.gifts || new Array();
+  if (!ug.length) {
+    const empty = el('div', '', 'Коллекция пуста');
+    empty.style.cssText = 'grid-column:1/-1;color:var(--text-sec);font-size:13px;';
+    grid.appendChild(empty);
+  }
+  ug.forEach(g => {
+    const card = el('div', 'nft-card');
+    card.style.background = g.bg;
+    const title = el('div', '', g.name);
+    title.style.cssText = 'font-weight:700;font-size:14px;color:#fff;';
+    card.append(el('div', 'nft-ribbon', '#' + g.number), el('div', 'nft-emoji', g.emoji), title);
+    grid.appendChild(card);
+  });
+  document.getElementById('user-profile-view').classList.remove('hidden');
+}
+
+function openRoomHeaderProfile() {
+  if (!activeChat || activeChat.type !== 'private') return;
+  const otherPhone = activeChat.participants.find(p => p !== currentUser.phone);
+  const other = allUsers.find(u => u.phone === otherPhone);
+  if (other) openUserProfile(other.username);
+}
+
+function saveProfile() {
+  socket.emit('update_profile', {
+    phone: currentUser.phone,
+    firstName: document.getElementById('set-fname').value,
+    lastName: document.getElementById('set-lname').value,
+    username: document.getElementById('set-uname').value,
+    bio: document.getElementById('set-bio').value
+  });
+}
+
+function showModal(nodes) {
+  const box = document.getElementById('modal-content');
+  box.innerHTML = '';
+  nodes.forEach(n => box.appendChild(n));
+  document.getElementById('modal-backdrop').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+
+function makeInput(id, placeholder, type = 'text', val = '') {
+  const i = el('input', 'tg-input');
+  i.id = id; i.placeholder = placeholder; i.type = type; i.value = val;
+  return i;
+}
+
+function openNewChatModal() {
+  const h = el('div', '', 'Новое общение');
+  h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:14px;';
+  const b1 = el('button', 'tg-btn', 'Написать пользователю');
+  b1.style.marginBottom = '16px';
+  b1.onclick = () => socket.emit('open_private_chat', { myPhone: currentUser.phone, targetUsername: document.getElementById('m-pm-user').value });
+  const sub = el('div', '', 'Или создать сообщество:');
+  sub.style.cssText = 'font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text-sec);';
+  const sel = el('select', 'tg-input');
+  sel.id = 'm-comm-type';
+  const o1 = el('option', '', 'Группа'); o1.value = 'group';
+  const o2 = el('option', '', 'Канал'); o2.value = 'channel';
+  sel.append(o1, o2);
+  const b2 = el('button', 'tg-btn', 'Создать');
+  b2.onclick = () => socket.emit('create_community', {
+    ownerPhone: currentUser.phone, type: sel.value,
+    title: document.getElementById('m-comm-title').value,
+    username: document.getElementById('m-comm-uname').value
+  });
+  showModal(new Array(h, makeInput('m-pm-user', 'Личный чат: введите @username'), b1, sub, sel, makeInput('m-comm-title', 'Название'), makeInput('m-comm-uname', '@username (необязательно)'), b2));
+}
+
+function openBuyGiftModal(item, prefillUser = '') {
+  const wrap = el('div'); wrap.style.textAlign = 'center';
+  const em = el('div', '', item.emoji); em.style.fontSize = '54px';
+  const nm = el('div', '', item.name); nm.style.cssText = 'font-size:19px;font-weight:700;margin:6px 0;';
+  const pr = el('div', '', 'Цена: ⭐ ' + item.price + ' Stars'); pr.style.cssText = 'color:var(--accent);font-weight:600;margin-bottom:14px;';
+  const btn = el('button', 'tg-btn', 'Купить и отправить');
+  btn.onclick = () => {
+    socket.emit('buy_gift', { buyerPhone: currentUser.phone, targetUsername: document.getElementById('m-gift-to').value, name: item.name, emoji: item.emoji, price: item.price });
+    closeModal();
+  };
+  wrap.append(em, nm, pr, makeInput('m-gift-to', 'Кому (@username) или пусто для себя', 'text', prefillUser), btn);
+  showModal(new Array(wrap));
+}
+
+function openAdminModal() {
+  if (adminPassword) return renderAdminControls();
+  const h = el('div', '', '🔐 Вход в админ-панель'); h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:12px;';
+  const btn = el('button', 'tg-btn', 'Войти');
+  btn.onclick = () => { adminPassword = document.getElementById('m-adm-pass').value; socket.emit('admin_check', adminPassword); };
+  showModal(new Array(h, makeInput('m-adm-pass', 'Секретный пароль', 'password'), btn));
+}
+
+socket.on('admin_ok', () => renderAdminControls());
+
+function renderAdminControls() {
+  const h = el('div', '', '👑 Панель администратора'); h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:12px;';
+  const row1 = el('div'); row1.style.cssText = 'display:flex;gap:8px;';
+  row1.append(makeInput('adm-stars', '+ Stars', 'number'), makeInput('adm-ton', '+ TON', 'number'));
+  const bGive = el('button', 'tg-btn', 'Начислить баланс'); bGive.style.marginBottom = '10px';
+  bGive.onclick = () => socket.emit('admin_give', { adminPass: adminPassword, targetUsername: document.getElementById('adm-user').value, stars: document.getElementById('adm-stars').value, ton: document.getElementById('adm-ton').value });
+  const row2 = el('div'); row2.style.cssText = 'display:flex;gap:8px;';
+  const bFrz = el('button', 'tg-btn', '❄️ Заморозить'); bFrz.style.background = '#ef4444';
+  bFrz.onclick = () => socket.emit('admin_freeze', { adminPass: adminPassword, targetUsername: document.getElementById('adm-user').value, freeze: true });
+  const bUnfrz = el('button', 'tg-btn', '✅ Разморозить'); bUnfrz.style.background = '#10b981';
+  bUnfrz.onclick = () => socket.emit('admin_freeze', { adminPass: adminPassword, targetUsername: document.getElementById('adm-user').value, freeze: false });
+  row2.append(bFrz, bUnfrz);
+  showModal(new Array(h, makeInput('adm-user', '@username пользователя'), row1, bGive, row2));
+}
+</script>
+</body>
+</html>
+
     
     
