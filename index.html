@@ -258,6 +258,75 @@
   <div style="padding: 14px 14px 4px; font-weight:600; color:var(--accent); font-size:14px;">🎁 КОЛЛЕКЦИЯ NFT ПОЛЬЗОВАТЕЛЯ</div>
   <div id="up-gifts-grid" class="nft-grid"></div>
 </div>
+  <div id="chat-room" class="full-view hidden">
+  <div class="header">
+    <button onclick="closeChat()" style="background:none; border:none; color:var(--accent); font-size:24px; cursor:pointer;">←</button>
+    <div class="avatar" id="room-avatar" style="width:38px; height:38px; font-size:15px;">M</div>
+    <div style="flex:1; min-width:0;" onclick="openRoomHeaderProfile()">
+      <div style="font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="room-title">Чат</div>
+      <div style="font-size:12px; color:#64b5ef;" id="room-sub">в сети</div>
+    </div>
+  </div>
+  <div id="messages-area" class="messages-area"></div>
+  <div id="channel-readonly" class="hidden" style="padding:12px; text-align:center; background:var(--header); color:var(--text-sec); font-size:13px;">Только владелец канала может публиковать посты</div>
+  <div id="chat-input-bar" class="chat-input-bar">
+    <input id="msg-input" class="search-bar" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMsg()">
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<div id="modal-new-chat" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-card">
+    <div style="font-size:18px; font-weight:600; margin-bottom:12px;">Новое сообщение</div>
+    <input id="pm-username" class="tg-input" placeholder="Написать в ЛС по @username">
+    <button class="tg-btn" style="margin-bottom:14px;" onclick="startPrivateChat()">Открыть личный чат</button>
+    <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:12px; margin-bottom:10px; font-weight:600; font-size:14px; color:var(--accent);">Создать группу или канал</div>
+    <select id="comm-type" class="tg-input">
+      <option value="group">👥 Новая группа (пишут все)</option>
+      <option value="channel">📢 Новый канал (пишете только вы)</option>
+    </select>
+    <input id="comm-title" class="tg-input" placeholder="Название группы или канала">
+    <input id="comm-uname" class="tg-input" placeholder="Публичный @username (например @news)">
+    <button class="tg-btn" onclick="createCommunity()">Создать</button>
+  </div>
+</div>
+
+<div id="modal-gift" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-card" style="text-align:center;">
+    <div id="gift-modal-emoji" style="font-size:58px; margin-bottom:6px;">🐸</div>
+    <div id="gift-modal-title" style="font-size:19px; font-weight:600;">Plush Pepe</div>
+    <div id="gift-modal-price" style="color:#ffd200; margin:6px 0 12px; font-weight:600;">⭐ 5000</div>
+    <input id="gift-target-user" class="tg-input" placeholder="Кому подарить (@username) или пусто">
+    <button class="tg-btn" onclick="confirmBuyGift()">Купить / Подарить</button>
+  </div>
+</div>
+
+<div id="modal-admin" class="modal-backdrop hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-card">
+    <div style="font-size:18px; font-weight:600; margin-bottom:12px;">🔐 Панель администратора</div>
+    <div id="admin-login-box">
+      <input id="admin-pass" type="password" class="tg-input" placeholder="Секретный пароль админа">
+      <button class="tg-btn" onclick="checkAdmin()">Войти</button>
+    </div>
+    <div id="admin-panel-box" class="hidden">
+      <input id="adm-target" class="tg-input" placeholder="@username пользователя">
+      <input id="adm-stars" type="number" class="tg-input" placeholder="Сколько Stars начислить">
+      <input id="adm-ton" type="number" class="tg-input" placeholder="Сколько TON начислить">
+      <button class="tg-btn" style="margin-bottom:10px;" onclick="adminGive()">Начислить баланс</button>
+      <div style="display:flex; gap:8px;">
+        <button class="tg-btn" style="background:#0088cc;" onclick="adminFreeze(true)">❄️ Заморозить</button>
+        <button class="tg-btn" style="background:#2e7d32;" onclick="adminFreeze(false)">✅ Разморозить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-chats" onclick="switchTab('chats')"><span>💬</span><span>Чаты</span></button>
+  <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
+  <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span>⚙️</span><span>Настройки</span></button>
+</div>
+  
   
   
   
