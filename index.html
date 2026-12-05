@@ -6,13 +6,33 @@
 <title>MissGram</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
-  :root { --bg: #0c1118; --bg-sec: rgba(26, 35, 48, 0.78); --bg-solid: #161f2c; --bg-hover: rgba(42, 56, 76, 0.7); --border: rgba(255, 255, 255, 0.08); --text: #ffffff; --text-sec: #8a9bb0; --accent: #2ea6ff; --msg-in: #1b2534; --msg-out: #2563eb; --input-bg: rgba(255, 255, 255, 0.07); }
-  body.light { --bg: #f2f4f7; --bg-sec: rgba(255, 255, 255, 0.85); --bg-solid: #ffffff; --bg-hover: rgba(0, 0, 0, 0.05); --border: rgba(0, 0, 0, 0.08); --text: #000000; --text-sec: #6c7883; --accent: #007aff; --msg-in: #ffffff; --msg-out: #d9fdd3; --input-bg: rgba(0, 0, 0, 0.06); }
+  :root {
+    --bg: #0c1118; --bg-sec: rgba(26, 35, 48, 0.78); --bg-solid: #161f2c;
+    --bg-hover: rgba(42, 56, 76, 0.7); --border: rgba(255, 255, 255, 0.08);
+    --text: #ffffff; --text-sec: #8a9bb0; --accent: #2ea6ff;
+    --msg-in: #1b2534; --msg-out: #2563eb; --input-bg: rgba(255, 255, 255, 0.07);
+  }
+  body.light {
+    --bg: #f2f4f7; --bg-sec: rgba(255, 255, 255, 0.85); --bg-solid: #ffffff;
+    --bg-hover: rgba(0, 0, 0, 0.05); --border: rgba(0, 0, 0, 0.08);
+    --text: #000000; --text-sec: #6c7883; --accent: #007aff;
+    --msg-in: #ffffff; --msg-out: #d9fdd3; --input-bg: rgba(0, 0, 0, 0.06);
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .hidden { display: none !important; }
-  @keyframes mgConfetti { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
-  .mg-confetti-piece { position: fixed; top: -10px; width: 10px; height: 10px; background: var(--accent); border-radius: 2px; z-index: 10000; pointer-events: none; animation: mgConfetti linear forwards; }
+  
+  @keyframes mgConfetti {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  .mg-confetti-piece {
+    position: fixed; top: -10px; width: 10px; height: 10px;
+    background: var(--accent); border-radius: 2px;
+    z-index: 10000; pointer-events: none;
+    animation: mgConfetti linear forwards;
+  }
+
   #toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-140px); background: rgba(24, 34, 48, 0.92); backdrop-filter: blur(18px); color: #fff; padding: 12px 20px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); z-index: 9999; font-size: 14px; font-weight: 500; transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); max-width: 90vw; text-align: center; border: 1px solid rgba(255,255,255,0.12); }
   #toast.show { transform: translateX(-50%) translateY(0); }
   .screen-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
@@ -41,8 +61,6 @@
   .prof-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 16px; margin-top: 16px; }
   .prof-pill-btn { background: var(--bg-sec); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; color: var(--text); font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
   .prof-pill-btn span:first-child { font-size: 18px; color: var(--accent); }
-  .balance-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; padding: 0 16px; }
-  .bal-chip { background: var(--bg-sec); border: 1px solid var(--border); border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
   .ios-group { background: var(--bg-sec); backdrop-filter: blur(16px); margin: 14px 16px; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
   .ios-row { display: flex; align-items: center; padding: 13px 16px; gap: 14px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 15px; }
   .ios-row:last-child { border-bottom: none; }
@@ -72,6 +90,7 @@
 </head>
 <body>
 <div id="toast"></div>
+
 <div id="frozen-screen" class="screen-overlay hidden" style="z-index:800;">
   <div class="plane-badge" style="font-size:44px;">❄️</div>
   <div class="auth-box">
@@ -96,7 +115,7 @@
   <div id="step-phone" class="auth-box">
     <div style="font-size:24px; font-weight:700; margin-bottom:8px;">MissGram</div>
     <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Введите номер телефона для входа или регистрации.</div>
-    <input id="inp-phone" class="tg-input" type="text" inputmode="text" value="">
+    <input id="inp-phone" class="tg-input" type="text" inputmode="tel" value="+888 ">
     <button class="tg-btn" onclick="requestCode()">Продолжить</button>
   </div>
   <div id="step-code" class="auth-box hidden">
@@ -121,7 +140,6 @@
     <button class="tg-btn" onclick="completeRegister()">Начать общение</button>
   </div>
 </div>
-
 <div id="tab-chats" class="content">
   <div class="ios-header">
     <button class="header-action" onclick="openNewChatModal()">Изм.</button>
@@ -266,203 +284,8 @@
 
 <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
   <div class="modal-card" id="modal-content"></div>
-  </div>
-  <div id="frozen-screen" class="screen-overlay hidden" style="z-index:800;">
-  <div class="plane-badge" style="font-size:44px;">❄️</div>
-  <div class="auth-box">
-    <div style="font-size:22px; font-weight:700; margin-bottom:10px;">Аккаунт заморожен</div>
-    <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Ваш аккаунт в MissGram был заморожен администратором.</div>
-    <button class="tg-btn" onclick="logout()">Выйти</button>
-  </div>
 </div>
-
-<div id="auth-screen" class="screen-overlay">
-  <div class="plane-badge">
-    <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
-      <defs>
-        <linearGradient id="planeGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#1d4ed8"/>
-        </linearGradient>
-      </defs>
-      <path d="M21.8 2.6L2.2 10.4C1.5 10.7 1.5 11.7 2.3 12L8.9 14.3L18.4 6.4L11.2 15.6L18.3 20.8C19 21.3 20 20.9 20.2 20L22.9 3.8C23.1 2.9 22.5 2.3 21.8 2.6Z" fill="url(#planeGrad)"/>
-    </svg>
-  </div>
-  <div id="step-phone" class="auth-box">
-    <div style="font-size:24px; font-weight:700; margin-bottom:8px;">MissGram</div>
-    <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Введите номер телефона для входа или регистрации.</div>
-    <input id="inp-phone" class="tg-input" type="tel" value="+888 " oninput="this.value = this.value.replace(/[^0-9+]/g, '')">
-    <button class="tg-btn" onclick="requestCode()">Продолжить</button>
-  </div>
-  <div id="step-code" class="auth-box hidden">
-    <div style="font-size:22px; font-weight:700; margin-bottom:8px;" id="code-phone-title">+888...</div>
-    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Введите 5-значный код из уведомления сверху.</div>
-    <input id="inp-code" class="tg-input" type="number" placeholder="Код из SMS">
-    <button class="tg-btn" onclick="verifyCode()">Подтвердить код</button>
-  </div>
-  <div id="step-pass" class="auth-box hidden">
-    <div style="font-size:22px; font-weight:700; margin-bottom:8px;">Облачный пароль</div>
-    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Этот номер защищён паролем. Введите его для входа.</div>
-    <input id="inp-login-pass" class="tg-input" type="password" placeholder="Ваш облачный пароль">
-    <button class="tg-btn" onclick="verifyPassword()">Войти в аккаунт</button>
-  </div>
-  <div id="step-reg" class="auth-box hidden">
-    <div style="font-size:22px; font-weight:700; margin-bottom:8px;">Ваши данные</div>
-    <div style="font-size:14px; color:var(--text-sec); margin-bottom:18px;">Укажите имя, @username и придумайте пароль для защиты.</div>
-    <input id="inp-fname" class="tg-input" placeholder="Имя">
-    <input id="inp-lname" class="tg-input" placeholder="Фамилия">
-    <input id="inp-uname" class="tg-input" placeholder="@username">
-    <input id="inp-reg-pass" class="tg-input" type="password" placeholder="Облачный пароль (от 4 символов)">
-    <button class="tg-btn" onclick="completeRegister()">Начать общение</button>
-  </div>
-</div>
-
-<div id="tab-chats" class="content">
-  <div class="ios-header">
-    <button class="header-action" onclick="openNewChatModal()">Изм.</button>
-    <div class="header-brand">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <path d="M21.8 2.6L2.2 10.4C1.5 10.7 1.5 11.7 2.3 12L8.9 14.3L18.4 6.4L11.2 15.6L18.3 20.8C19 21.3 20 20.9 20.2 20L22.9 3.8C23.1 2.9 22.5 2.3 21.8 2.6Z" fill="#2ea6ff"/>
-      </svg>
-      <span>MissGram</span>
-    </div>
-    <button class="header-action" style="font-size:20px;" onclick="openNewChatModal()">✎</button>
-  </div>
-  <div class="search-wrap"><input id="chat-search" class="search-bar" placeholder="🔍 Поиск чатов" oninput="renderChats()"></div>
-  <div id="chats-list"></div>
-</div>
-
-<div id="tab-contacts" class="content hidden">
-  <div class="ios-header">
-    <span style="width:40px;"></span>
-    <div class="header-brand"><span>Контакты</span></div>
-    <button class="header-action" style="font-size:22px;" onclick="openNewChatModal()">+</button>
-  </div>
-  <div class="search-wrap"><input id="contact-search" class="search-bar" placeholder="🔍 Поиск по имени или @username" oninput="renderContacts()"></div>
-  <div id="contacts-list"></div>
-</div>
-
-<div id="tab-settings" class="content hidden">
-  <div class="ios-header">
-    <span style="width:50px;"></span>
-    <div class="header-brand"><span>Настройки</span></div>
-    <button class="header-action" onclick="saveProfile()">Готово</button>
-  </div>
-  <div class="ios-group" style="padding:16px;">
-    <div style="font-size:12px; color:var(--text-sec); font-weight:600; margin-bottom:10px; text-transform:uppercase;">Редактировать профиль</div>
-    <input id="set-fname" class="tg-input" placeholder="Имя">
-    <input id="set-lname" class="tg-input" placeholder="Фамилия">
-    <input id="set-uname" class="tg-input" placeholder="@username">
-    <input id="set-bio" class="tg-input" placeholder="О себе (Bio)" style="margin-bottom:0;">
-  </div>
-  <div class="ios-group">
-    <div class="ios-row" onclick="openAdminModal()"><div class="ios-icon" style="background:#2ea6ff;">🔐</div><div style="flex:1; font-weight:500;">Настройки MissGram (Админка)</div><div style="color:var(--text-sec);">›</div></div>
-    <div class="ios-row" onclick="openAdminDiagnostics()"><div class="ios-icon" style="background:#8b5cf6;">🩺</div><div style="flex:1;">Диагностика проекта</div><div style="color:var(--text-sec);">›</div></div>
-    <div class="ios-row" onclick="toggleTheme()"><div class="ios-icon" style="background:#f59e0b;">🎨</div><div style="flex:1;">Оформление (Тёмная / Светлая)</div><div style="color:var(--text-sec);">›</div></div>
-    <div class="ios-row" onclick="openNewChatModal()"><div class="ios-icon" style="background:#10b981;">📢</div><div style="flex:1;">Создать группу или канал</div><div style="color:var(--text-sec);">›</div></div>
-  </div>
-  <div class="ios-group">
-    <div class="ios-row" onclick="switchTab('profile')"><div class="ios-icon" style="background:#8b5cf6;">⭐</div><div style="flex:1;">Кошелёк Stars и Магазин NFT</div><div style="color:var(--accent); font-weight:600;" id="set-stars-badge">0 ⭐</div></div>
-    <div class="ios-row" onclick="logout()"><div class="ios-icon" style="background:#ef4444;">🚪</div><div style="flex:1; color:#ef4444; font-weight:500;">Выйти из аккаунта</div></div>
-  </div>
-</div>
-
-<div id="tab-profile" class="content hidden">
-  <div class="ios-header">
-    <span style="width:45px;"></span>
-    <div class="header-brand"><span>Профиль</span></div>
-    <button class="header-action" onclick="switchTab('settings')">Изм.</button>
-  </div>
-  <div class="prof-hero">
-    <div class="avatar" id="prof-avatar" style="width:92px; height:92px; font-size:36px; margin:0 auto 12px;">U</div>
-    <div style="font-size:23px; font-weight:700;" id="prof-name">Имя</div>
-    <div style="color:var(--accent); font-size:13px; margin-top:2px;">в сети</div>
-    <div style="color:var(--text-sec); font-size:14px; margin-top:4px;" id="prof-sub">@username • +888</div>
-    <div style="color:#a5b4fc; font-size:13px; margin-top:6px;" id="prof-bio"></div>
-    
-    <div style="padding: 0 16px; margin-top: 14px;">
-      <div class="ios-group" style="margin: 0; padding: 16px; background: linear-gradient(135deg, rgba(46, 166, 255, 0.15), rgba(29, 78, 216, 0.15)); border: 1px solid rgba(46, 166, 255, 0.3);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <div style="font-weight: 700; font-size: 16px; color: var(--accent);">💎 Сокровищница</div>
-          <button class="header-action" onclick="openTransferModal('stars')" style="font-size: 14px; background: rgba(46,166,255,0.2); padding: 4px 10px; border-radius: 8px;">Перевести</button>
-        </div>
-        <div style="display: flex; gap: 12px;">
-          <div style="flex: 1; background: var(--bg-solid); padding: 12px; border-radius: 14px; text-align: center; border: 1px solid var(--border);">
-            <div style="font-size: 24px; margin-bottom: 4px;">⭐</div>
-            <div style="font-weight: 700; font-size: 18px;" id="prof-stars">0</div>
-            <div style="font-size: 12px; color: var(--text-sec);">Stars</div>
-          </div>
-          <div style="flex: 1; background: var(--bg-solid); padding: 12px; border-radius: 14px; text-align: center; border: 1px solid var(--border);">
-            <div style="font-size: 24px; margin-bottom: 4px;">💎</div>
-            <div style="font-weight: 700; font-size: 18px;" id="prof-ton">0</div>
-            <div style="font-size: 12px; color: var(--text-sec);">TON</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="prof-actions">
-      <button class="prof-pill-btn" onclick="openNewChatModal()"><span>💬</span><span>Новый чат</span></button>
-      <button class="prof-pill-btn" onclick="switchTab('settings')"><span>✏️</span><span>Изменить</span></button>
-      <button class="prof-pill-btn" onclick="openAdminModal()"><span>⚙️</span><span>Админка</span></button>
-    </div>
-  </div>
-  <div style="padding: 12px 16px 2px; font-weight:700; font-size:15px;">🎁 Подарки (<span id="my-gifts-count">0</span>)</div>
-  <div id="my-gifts-grid" class="nft-grid"></div>
-  <div style="padding: 14px 16px 2px; font-weight:700; font-size:15px;">🛍 Магазин NFT-подарков</div>
-  <div id="shop-grid" class="nft-grid"></div>
-</div>
-
-<div class="floating-nav">
-  <button id="nav-chats" class="nav-pill active" onclick="switchTab('chats')"><span>💬</span><span>Чаты</span></button>
-  <button id="nav-contacts" class="nav-pill" onclick="switchTab('contacts')"><span>👥</span><span>Контакты</span></button>
-  <button id="nav-settings" class="nav-pill" onclick="switchTab('settings')"><span>⚙️</span><span>Настройки</span></button>
-  <button id="nav-profile" class="nav-pill" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
-</div>
-
-<div id="chat-room" class="full-view hidden">
-  <div class="ios-header">
-    <button class="header-action" onclick="closeChat()">‹ Назад</button>
-    <div style="text-align:center; flex:1; min-width:0;" onclick="openRoomHeaderProfile()">
-      <div style="font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="room-title">Чат</div>
-      <div style="font-size:11px; color:var(--accent);" id="room-sub">в сети</div>
-    </div>
-    <div class="avatar" id="room-avatar" style="width:36px; height:36px; font-size:14px;">M</div>
-  </div>
-  <div id="messages-area" class="messages-area"></div>
-  <div id="channel-readonly" class="hidden" style="padding:14px; text-align:center; background:var(--bg-solid); color:var(--text-sec); font-size:13px;">Только создатель канала может публиковать посты</div>
-  <div id="chat-input-bar" class="chat-input-bar">
-    <input id="msg-input" class="tg-input" style="margin:0; border-radius:20px;" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMessage()">
-    <button class="send-btn" onclick="sendMessage()">↑</button>
-  </div>
-</div>
-
-<div id="user-profile-view" class="full-view hidden" style="z-index:200;">
-  <div class="ios-header">
-    <button class="header-action" onclick="document.getElementById('user-profile-view').classList.add('hidden')">‹ Назад</button>
-    <div class="header-brand"><span>Профиль</span></div>
-    <span style="width:50px;"></span>
-  </div>
-  <div style="overflow-y:auto; flex:1; padding-bottom:30px;">
-    <div class="prof-hero">
-      <div class="avatar" id="up-avatar" style="width:90px; height:90px; font-size:36px; margin:0 auto 12px;">U</div>
-      <div style="font-size:22px; font-weight:700;" id="up-name">Имя</div>
-      <div style="color:var(--accent); font-size:14px; margin-top:4px;" id="up-uname">@username</div>
-      <div style="color:var(--text-sec); font-size:13px; margin-top:6px;" id="up-bio"></div>
-      <div style="display:flex; gap:10px; margin-top:16px; padding:0 16px;">
-        <button class="tg-btn" id="up-msg-btn">💬 Написать</button>
-        <button class="tg-btn" style="background:var(--bg-solid); border:1px solid var(--border);" id="up-gift-btn">🎁 Подарить</button>
-      </div>
-    </div>
-    <div style="padding: 12px 16px 2px; font-weight:700; font-size:15px;">🎁 Коллекция NFT</div>
-    <div id="up-gifts-grid" class="nft-grid"></div>
-  </div>
-</div>
-
-<div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
-  <div class="modal-card" id="modal-content"></div>
-  </div>
-  <script>
+<script>
 const socket = io();
 let currentUser = null;
 let allChats = new Array();
@@ -910,13 +733,31 @@ function renderAdminControls() {
 
 function openTransferModal(assetType = 'stars') {
   const h = el('div', '', '💸 Перевести средства');
-  
+  h.style.cssText = 'font-size:18px; font-
+    
+socket.on('admin_ok', () => renderAdminControls());
+
+function renderAdminControls() {
+  const h = el('div', '', '👑 Панель администратора'); h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:14px;';
+  const row1 = el('div'); row1.style.cssText = 'display:flex;gap:8px;';
+  row1.append(makeInput('m-adm-stars', '⭐ Stars', 'number'), makeInput('m-adm-ton', '💎 TON', 'number'));
+  const bGive = el('button', 'tg-btn', 'Начислить баланс'); bGive.style.marginBottom = '10px';
+  bGive.onclick = () => socket.emit('admin_give', { adminPass: adminPassword, adminPhone: currentUser ? currentUser.phone : 'admin', targetUsername: document.getElementById('m-adm-user').value, stars: document.getElementById('m-adm-stars').value, ton: document.getElementById('m-adm-ton').value });
+  const row2 = el('div'); row2.style.cssText = 'display:flex;gap:8px;';
+  const bFrz = el('button', 'tg-btn', '❄️ Заморозить'); bFrz.style.background = '#ef4444';
+  bFrz.onclick = () => socket.emit('admin_freeze', { adminPass: adminPassword, adminPhone: currentUser ? currentUser.phone : 'admin', targetUsername: document.getElementById('m-adm-user').value, freeze: true });
+  const bUnfrz = el('button', 'tg-btn', '✅ Разморозить'); bUnfrz.style.background = '#10b981';
+  bUnfrz.onclick = () => socket.emit('admin_freeze', { adminPass: adminPassword, adminPhone: currentUser ? currentUser.phone : 'admin', targetUsername: document.getElementById('m-adm-user').value, freeze: false });
+  row2.append(bFrz, bUnfrz);
+  showModal([h, makeInput('m-adm-user', '@username пользователя'), row1, bGive, row2]);
+}
+
+function openTransferModal(assetType = 'stars') {
+  const h = el('div', '', '💸 Перевести средства');
   h.style.cssText = 'font-size:18px; font-weight:700; margin-bottom:14px;';
   
   const assetSelect = el('select', 'tg-input');
   assetSelect.id = 'm-trans-asset';
-  
-  
   const opt1 = el('option', '', '⭐ Stars'); opt1.value = 'stars';
   const opt2 = el('option', '', '💎 TON'); opt2.value = 'ton';
   assetSelect.append(opt1, opt2);
@@ -983,13 +824,6 @@ function openAdminDiagnostics() {
     showModal([h, makeInput('m-diag-pass', 'Секретный пароль', 'password'), btn]);
   }
 }
-
-socket.on('admin_ok', () => {
-  renderAdminControls();
-  if (document.getElementById('modal-backdrop').classList.contains('hidden') === false) {
-      socket.emit('admin_diagnostics', { adminPass: adminPassword });
-  }
-});
 
 socket.on('admin_diagnostics_data', ({ grants, freezes }) => {
   const h = el('div', '', '🩺 Диагностика');
