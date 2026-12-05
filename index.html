@@ -301,7 +301,48 @@
   <button id="nav-settings" class="nav-pill" onclick="switchTab('settings')"><span>⚙️</span><span>Настройки</span></button>
   <button id="nav-profile" class="nav-pill" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
 </div>
-  
+  <div id="chat-room" class="full-view hidden">
+  <div class="ios-header">
+    <button class="header-action" onclick="closeChat()">‹ Назад</button>
+    <div style="text-align:center; flex:1; min-width:0;" onclick="openRoomHeaderProfile()">
+      <div style="font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="room-title">Чат</div>
+      <div style="font-size:11px; color:var(--accent);" id="room-sub">в сети</div>
+    </div>
+    <div class="avatar" id="room-avatar" style="width:36px; height:36px; font-size:14px;">M</div>
+  </div>
+  <div id="messages-area" class="messages-area"></div>
+  <div id="channel-readonly" class="hidden" style="padding:14px; text-align:center; background:var(--bg-solid); color:var(--text-sec); font-size:13px;">Только создатель канала может публиковать посты</div>
+  <div id="chat-input-bar" class="chat-input-bar">
+    <input id="msg-input" class="tg-input" style="margin:0; border-radius:20px;" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="send-btn" onclick="sendMessage()">↑</button>
+  </div>
+</div>
+
+<div id="user-profile-view" class="full-view hidden" style="z-index:200;">
+  <div class="ios-header">
+    <button class="header-action" onclick="document.getElementById('user-profile-view').classList.add('hidden')">‹ Назад</button>
+    <div class="header-brand"><span>Профиль</span></div>
+    <span style="width:50px;"></span>
+  </div>
+  <div style="overflow-y:auto; flex:1; padding-bottom:30px;">
+    <div class="prof-hero">
+      <div class="avatar" id="up-avatar" style="width:90px; height:90px; font-size:36px; margin:0 auto 12px;">U</div>
+      <div style="font-size:22px; font-weight:700;" id="up-name">Имя</div>
+      <div style="color:var(--accent); font-size:14px; margin-top:4px;" id="up-uname">@username</div>
+      <div style="color:var(--text-sec); font-size:13px; margin-top:6px;" id="up-bio"></div>
+      <div style="display:flex; gap:10px; margin-top:16px; padding:0 16px;">
+        <button class="tg-btn" id="up-msg-btn">💬 Написать</button>
+        <button class="tg-btn" style="background:var(--bg-solid); border:1px solid var(--border);" id="up-gift-btn">🎁 Подарить NFT</button>
+      </div>
+    </div>
+    <div style="padding: 12px 16px 2px; font-weight:700; font-size:15px;">🎁 Коллекция NFT</div>
+    <div id="up-gifts-grid" class="nft-grid"></div>
+  </div>
+</div>
+
+<div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card" id="modal-content"></div>
+</div>
   <script>
 const socket = io();
 let currentUser = null;
