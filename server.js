@@ -8,8 +8,15 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-const ADMIN_SECRET = process.env.ADMIN_SECRET || 'misha777';
-
+const ADMIN_PASSWORDS = [
+  'misha777',
+  'X7#kL9!pQ2',
+  'm4$Vz8@Wn1',
+  'R5*tY2&hJ9',
+  'b3!Nc7^Fk4',
+  'P9@wX1$qL6',
+  'v2%Hm5*Tz8'
+];
 mongoose.connect(process.env.MONGODB_URI, {
   serverSelectionTimeoutMS: 5000,
   socketTimeoutMS: 45000,
