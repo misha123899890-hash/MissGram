@@ -165,19 +165,18 @@ io.on('connection', (socket) => {
     socket.emit('auth_ok', { user: user.toObject(), chats, users });
   });
 
-  socket.on('auto_login', async ({ phone }) => {
-    if (!phone) return;
-    const user = await User.findOne({ phone });
-    if (user) {
-      if (user.frozen) return socket.emit('account_frozen');
-      socket.join(phone);
-      const chats = await getUserChats(phone);
-      const users = await publicUsers();
-      socket.emit('auth_ok', { user: user.toObject(), chats, users });
-    } else {
-      socket.emit('auto_login_failed');
-    }
-  });
+  socket.on('auth_ok', ({ user, chats, users }) => {
+  currentUser = user;
+  allChats = chats;
+  allUsers = users;
+  
+  // Сохраняем и телефон, и ID для надежности
+  localStorage.setItem('missgram_phone', user.phone);
+  localStorage.setItem('missgram_userid', user._id);
+  
+  document.getElementById('auth-screen').classList.add('hidden');
+  updateUI();
+});
 
   socket.on('complete_register', async ({ phone, firstName, lastName, username, password }) => {
     try {
