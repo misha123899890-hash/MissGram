@@ -1,0 +1,732 @@
+/* Reset + fonts */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Roboto', sans-serif;
+}
+
+body {
+  background: #fff;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+   overflow-x: hidden;
+}
+
+/* Container (Left + Right) */
+.container {
+  display: flex;
+  justify-content: center;    
+  align-items: flex-start;     
+  gap: 5rem;                   
+  padding: 2rem;
+  width: 100%;
+  max-width: 1200px;
+  flex: 1;
+
+  margin-top: 120px;           
+  position: relative;
+  margin-left: 150px;
+}
+
+/* ---------------- Left Section ---------------- */
+.left {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding: 0;
+}
+
+/* logo + brand  */
+.left .logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.left .logo img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+/* brand text + symbol */
+.left .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #47475e;
+  letter-spacing: 1px;
+}
+
+/* span color */
+.left .brand span {
+  color: #adaeaf;
+  font-weight: lighter;
+}
+
+/* symbol image */
+.left .brand img.symbol {
+  position: relative;
+  top: -5px;
+  width: 15px;
+  height: auto;
+}
+
+/* ---------------- Right Section ---------------- */
+.right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;       /* heading upar + form niche */
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+
+/* Heading box (heading + underline) */
+.heading-box {
+  width: 350px;
+  margin-bottom: 1.5rem;         /* space below heading */
+}
+
+.heading-box h2 {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: #000;
+  font-size: 1.2rem;
+  text-align: left;
+}
+
+/* Orange underline */
+.underline {
+  width: 200px;
+  margin-top: 5px;
+  height: 5px;
+  background: orange;
+  margin-bottom: 0.3rem;
+}
+
+/* Grey underline */
+.underline2 {
+  width: 440px;
+  height: 0.5px;
+  background: rgb(192, 192, 190);
+  margin-bottom: 1rem;
+  position: relative;
+  top:4px;
+}
+
+/* Login box */
+.login-box {
+  width: 400px;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+   margin-right: -300px;
+   margin-top: 10px;
+}
+
+/* ---------------- Inputs + Button ---------------- */
+
+/* Input-row = first input + typing button */
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;                    /* space between input and typing button */
+  margin-bottom: 1rem;
+  position: relative;
+  margin-right: -800px;
+  margin-top: -170px;
+}
+
+/* Input group */
+.input-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;          /* gap between inputs */
+}
+
+.input-group .icon {
+  font-size: 1.2rem;
+  margin-right: 0.5rem;
+  color: #a1a0a0;
+}
+
+/* Typing button */
+.typing-btn {
+  border: 1px solid #cec5c5;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: #fff;
+}
+.typing-btn i {
+  color: #007BFF;
+  font-size: 1.1rem;
+}
+.typing-btn:hover {
+  background: #d0d0d0;
+}
+
+/* Input field */
+.input-group input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 1rem;
+  color: #a8a8a8;
+}
+
+/* Placeholder color */
+.input-group input::placeholder {
+  color: #c0c0c0;
+}
+
+/* Focus effect on input group */
+.input-group:focus-within {
+  border: 1px solid #1479e6;
+  box-shadow: 0 0 4px rgba(0,123,255,0.3);
+}
+.input-group input:focus::placeholder {
+  color: #a0a0a0;
+}
+
+/* Login button */
+.login-btn {
+  width: 100%;
+  padding: 0.8rem;
+  background: #1e90ff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 0.5rem;
+}
+.login-btn:hover {
+  background: #0056b3;
+}
+
+/* ---------------- Bottom Shape + Footer ---------------- */
+.bottom-shape {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 150px;
+  background: #dff3ff;
+  border-top-left-radius: 100px;
+  border-top-right-radius: 100px;
+  z-index: -1;
+}
+
+footer {
+  position: fixed;      /* bottom pe chipka do */
+  bottom: 0;
+  left: 0;
+  width: 100%;          /* full width */
+  z-index: -1;          /* optional: background behind content */
+}
+
+footer img {
+  width: 100%;          
+  height: auto;         /* aspect ratio maintain */
+  display: block;       /* gap remove */
+}
+
+.blue {
+  color: #0d6efd;
+}
+
+/* Reset + fonts */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Roboto', sans-serif;
+}
+
+body {
+  background: #fff;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Container (Left + Right) */
+.container {
+  display: flex;
+  justify-content: center; /* center  sides */
+  align-items: flex-start; /* top align */
+  gap: 5rem;
+  padding: 2rem;
+  width: 100%;
+  max-width: 1200px;
+  flex: 1;
+  margin-top: 120px;
+  position: relative;
+}
+
+/* ---------------- Left Section ---------------- */
+.left {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding: 0;
+}
+
+/* logo + brand  */
+.left .logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.left .logo img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+/* brand text + symbol */
+.left .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #47475e;
+  letter-spacing: 1px;
+}
+
+.left .brand span {
+  color: #adaeaf;
+  font-weight: lighter;
+}
+
+/* symbol image thoda upar */
+.left .brand img.symbol {
+  position: relative;
+  top: -5px;
+  width: 15px;
+  height: auto;
+}
+
+/* ---------------- Right Section ---------------- */
+.right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;      
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+
+/* Heading box */
+.heading-box {
+  width: 350px;
+  margin-bottom: 1.5rem;
+}
+
+.heading-box h2 {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: #000;
+  font-size: 1.2rem;
+  text-align: left;
+}
+
+/* Orange underline */
+.underline {
+  width: 200px;
+  margin-top: 5px;
+  height: 5px;
+  background: orange;
+  margin-bottom: 0.3rem;
+}
+
+/* Grey underline */
+.underline2 {
+  width: 540px;
+  height: 0.5px;
+  background: rgb(192, 192, 190);
+  margin-bottom: 1rem;
+  position: relative;
+  top:4px;
+}
+
+/* Login box */
+.login-box {
+  width: 400px;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+  margin-top: 10px;
+}
+
+/* ---------------- Inputs + Button ---------------- */
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.input-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 1rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.input-group .icon {
+  font-size: 1.2rem;
+  margin-right: 0.5rem;
+  color: #a1a0a0;
+}
+
+/* Typing button */
+.typing-btn {
+  border: 1px solid #cec5c5;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: #fff;
+}
+.typing-btn i {
+  color: #007BFF;
+  font-size: 1.1rem;
+}
+.typing-btn:hover {
+  background: #d0d0d0;
+}
+
+/* Input field */
+.input-group input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 1.1rem;
+  color: #181717;
+  padding: 0.1rem 0;
+}
+
+.input-group input::placeholder {
+  color: #c0c0c0;
+}
+
+.input-group:focus-within {
+  border: 1px solid #1479e6;
+  box-shadow: 0 0 4px rgba(0,123,255,0.3);
+}
+.input-group input:focus::placeholder {
+  color: #a0a0a0;
+}
+
+/* Login button */
+.login-btn {
+  width: 100%;
+  padding: 0.8rem;
+  background: #1e90ff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 0.5rem;
+}
+.login-btn:hover {
+  background: #0056b3;
+}
+
+/* ---------------- Bottom Shape + Footer ---------------- */
+.bottom-shape {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 150px;
+  background: #dff3ff;
+  border-top-left-radius: 100px;
+  border-top-right-radius: 100px;
+  z-index: -1;
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+
+footer img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.blue {
+  color: #0d6efd;
+}
+
+/* ---------------- Responsive ---------------- */
+ @media (max-width: 1600px) {
+  body {
+    display: flex;
+    justify-content: center;  /* horizontally center */
+    align-items: center;      /* vertically center */
+    min-height: 100vh;        /* full height */
+    position: relative;
+    margin-top: -100px;
+  }
+
+  .container {
+    margin-left: 0;           /* remove left margin */
+    gap: 3rem; 
+    flex-direction: row;   /* column direction */
+    min-height: auto;
+    justify-content: start;  /* horizontal center */
+    align-items: center;      /* vertical center */
+    position: relative;
+    margin-left: -200px;
+    margin-top: -100px;
+  }
+}
+@media (max-width: 1200px) {
+  .container {
+    gap: 3rem;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    margin-left: 0;
+    margin-top: 0px;
+    min-height: auto;
+    position: relative;
+    margin-top: -700px;
+    margin-left: -200px;
+}
+.left{
+    position: relative;
+    margin-top: 500px;
+}
+.right{
+    position: relative;
+    margin-top: -700px;
+}
+
+}
+
+
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    align-items:center;
+    justify-content: center;
+    margin-left: 0;
+    gap: 2rem;
+    margin-top: 0;
+    min-height:100vh;
+    position: relative;
+    margin-top: -00px;
+  }
+  .left{
+    position: relative;
+    margin-top: -100px;
+}
+.right{
+    position: relative;
+    margin-top: -600px;
+}
+
+  .heading-box,
+  .login-box {
+    width: 90%; 
+    
+    margin: 0 auto;
+  }
+  .login-box {
+    margin-top: 0; 
+   
+  }
+ 
+  .underline2 {
+    display: none;
+    
+  }
+
+  .input-row {
+    flex-direction: column; 
+    gap: 0px;              
+    justify-content: center;
+    width: 100%;
+    position: relative;
+    margin-right: -450px;
+    margin-top: -180px;
+  }
+ 
+  .input-group {
+    flex: 1;
+  }
+
+  .typing-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  footer img {
+    height: 120px; 
+    object-fit: cover;
+  }
+  
+}
+
+ /* Very small phones */
+@media (max-width: 380px) {
+  .container {
+    flex-direction: column;        /* top to bottom layout */
+    justify-content: center;       /* vertically centre */
+    align-items: center;           /* horizontally centre */
+    min-height: 100vh;             /*  viewport height */
+    margin: 0;                     /* margin 0 */
+    padding: 1rem;                 
+    position: relative;
+    margin-top: -100px;
+  }
+
+  .left{
+    position: relative;
+    margin-top: -70px;
+}
+.right{
+    position: relative;
+    margin-top: -700px;
+}
+
+
+  .heading-box h2 {
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  .underline2 {
+    width: 60%;
+  }
+
+  .login-box {
+    width: 95%;
+    margin: 0 auto;                /* horizontally centre */
+  }
+
+  footer img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+  }
+}
+
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: bold;
+  display: none; /* hidden by default */
+  z-index: 9999;
+}
+.notification.success {
+  background-color: #4CAF50; /* green */
+}
+.notification.error {
+  background-color: #f44336; /* red */
+}
+/* jab error ho */
+.error-message  {
+  border-color: #f44336;
+}
+
+.error-message {
+  color: #f44336;
+  font-size: 20px;
+  margin-top: 5px;
+  width: 100%;
+  display: none; /* by default hidden */
+}
+
+
+
+.keyboard {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: black;
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 8px;
+  display: none; /* hidden by default */
+  z-index: 9999;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 5px;
+}
+
+.key {
+  margin: 2px;
+  padding: 10px 12px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  background: #f0f0f0;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.key:hover {
+  background: #ddd;
+}
+
+#space {
+  flex: 1;
+  }
