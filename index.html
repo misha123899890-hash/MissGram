@@ -443,7 +443,11 @@ socket.on('auth_ok', ({ user, chats, users }) => {
   currentUser = user;
   allChats = chats;
   allUsers = users;
+  
+  // Сохраняем и телефон, и ID
   localStorage.setItem('missgram_phone', user.phone);
+  localStorage.setItem('missgram_userid', user._id);
+  
   document.getElementById('auth-screen').classList.add('hidden');
   updateUI();
 });
