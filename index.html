@@ -888,6 +888,19 @@ socket.on('admin_diagnostics_data', ({ grants, freezes }) => {
 
   showModal([h, gTitle, gList, fTitle, fList, btnClose]);
 });
+  
+  window.addEventListener('DOMContentLoaded', () => {
+  let savedPhone = localStorage.getItem('missgram_phone');
+  
+  if (!savedPhone) {
+    const match = document.cookie.match(new RegExp('(^| )missgram_phone=([^;]+)'));
+    if (match) savedPhone = match[2];
+  }
+  
+  if (savedPhone) {
+    socket.emit('auto_login', { phone: savedPhone });
+  }
+});
 </script>
 </body>
 </html>
