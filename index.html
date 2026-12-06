@@ -577,15 +577,13 @@ function openAvatarPicker() {
   const grid = el('div');
   grid.style.cssText = 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;';
   
-  // Примеры ссылок (тебе нужно заменить их на свои загруженные картинки)
   const avatars = [
-    'https://i.imgur.com/8QO1w8u.jpeg', 
-    'https://i.imgur.com/9QO1w8u.jpeg', 
-    'https://i.imgur.com/0QO1w8u.jpeg', 
-    'https://i.imgur.com/1QO1w8u.jpeg', 
-    'https://i.imgur.com/2QO1w8u.jpeg', 
-    'https://i.imgur.com/3QO1w8u.jpeg'
-  ];
+  'https://i.postimg.cc/NjTTpsvg/9b652fe11b2ccf7521b93408c0f85457.jpg',
+  'https://i.postimg.cc/RZffXSxN/9fb22e6864d97e911556cdab466903a3.jpg',
+  'https://i.postimg.cc/43gc0DXf/a9399d55b3dc77b7435cf5abaae8fb33.jpg',
+  'https://i.postimg.cc/T3mmCdvY/c07998f6a8d1adec5d9af689d990f25f.jpg',
+  'https://i.postimg.cc/rpk4HBqF/fb3384b6cb5396e267b6825d56db62f0.jpg'
+];
   
   avatars.forEach(url => {
     const img = el('img');
