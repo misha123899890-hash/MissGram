@@ -6,32 +6,47 @@
     <title>Тест MissGram</title>
     <script src="/socket.io/socket.io.js"></script>
 </head>
-<body style="background: #0c1118; color: white; text-align: center; padding-top: 50px; font-family: sans-serif;">
+<body style="background: #0c1118; color: white; text-align: center; padding: 20px; font-family: sans-serif;">
     
-    <h2>Тест связи с сервером</h2>
-    <input id="phone" type="text" placeholder="Введите номер" value="+79991234567" style="padding: 10px; font-size: 16px; border-radius: 8px; border: none;">
-    <br><br>
-    <button onclick="testClick()" style="padding: 15px 30px; font-size: 18px; background: #2ea6ff; color: white; border: none; border-radius: 8px; font-weight: bold;">Продолжить</button>
+    <h2 id="status" style="color: #8a9bb0; margin-bottom: 20px;">⏳ Загрузка...</h2>
+    
+    <input id="phone" type="text" placeholder="Введите номер" value="+79991234567" style="padding: 15px; font-size: 18px; border-radius: 8px; border: none; margin-bottom: 20px; width: 90%; box-sizing: border-box;">
+    
+    <br>
+    
+    <button onclick="testClick()" style="padding: 15px; font-size: 18px; background: #2ea6ff; color: white; border: none; border-radius: 8px; font-weight: bold; width: 90%;">Продолжить</button>
 
     <script>
+        const statusText = document.getElementById('status');
+        
+        // Пытаемся подключиться
         const socket = io();
 
+        socket.on('connect', () => {
+            statusText.textContent = "✅ Связь с сервером установлена!";
+            statusText.style.color = "#10b981";
+        });
+
+        socket.on('connect_error', (err) => {
+            statusText.textContent = "❌ Ошибка связи: " + err.message;
+            statusText.style.color = "#ef4444";
+        });
+
         function testClick() {
-            const phone = document.getElementById('phone').value;
-            alert('Кнопка нажата! Отправляю номер: ' + phone);
-            socket.emit('request_code', { phone: phone });
+            statusText.textContent = "🔄 Отправка номера...";
+            statusText.style.color = "#f59e0b";
+            socket.emit('request_code', { phone: document.getElementById('phone').value });
         }
 
         socket.on('code_sent', (data) => {
-            alert('УРА! Сервер ответил! Ваш код: ' + data.demoCode);
+            statusText.textContent = "✅ УРА! Сервер ответил! Код: " + data.demoCode;
+            statusText.style.color = "#10b981";
+            document.body.style.background = "#064e3b";
         });
 
         socket.on('auth_err', (msg) => {
-            alert('Ошибка от сервера: ' + msg);
-        });
-        
-        socket.on('connect', () => {
-            console.log('Сокет подключен!');
+            statusText.textContent = "⚠️ Сервер сказал: " + msg;
+            statusText.style.color = "#f59e0b";
         });
     </script>
 </body>
