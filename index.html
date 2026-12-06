@@ -7,8 +7,8 @@
 <script src="/socket.io/socket.io.js"></script>
 <style>
   :root {
-    --bg: #0e1621; --bg-sec: rgba(23, 33, 47, 0.85); --bg-solid: #17212b;
-    --bg-hover: rgba(42, 56, 76, 0.7); --border: rgba(255, 255, 255, 0.06);
+    --bg: #0e1621; --bg-sec: #17212b; --bg-solid: #17212b;
+    --bg-hover: rgba(42, 56, 76, 0.5); --border: rgba(255, 255, 255, 0.06);
     --text: #ffffff; --text-sec: #7f91a4; --accent: #2ea6ff;
     --msg-in: #182533; --msg-out: #2b5278; --input-bg: rgba(255, 255, 255, 0.06);
     --radius: 18px;
@@ -19,10 +19,11 @@
   body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; transition: background 0.3s; }
   .hidden { display: none !important; }
   
-  /* Красивые тосты */
+  /* Тосты */
   #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150px); background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(20px); color: #fff; padding: 12px 22px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 9999; font-size: 14px; font-weight: 500; transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2); max-width: 90vw; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
   #toast.show { transform: translateX(-50%) translateY(0); }
   
+  /* Экраны */
   .screen-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
   .plane-badge { width: 100px; height: 100px; border-radius: 30px; background: #05070a; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; box-shadow: 0 15px 40px rgba(46, 166, 255, 0.3); border: 1px solid rgba(255,255,255,0.08); }
   .auth-box { width: 100%; max-width: 340px; text-align: center; }
@@ -31,11 +32,12 @@
   .tg-btn { width: 100%; padding: 16px; border-radius: 14px; border: none; background: var(--accent); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 20px rgba(46, 166, 255, 0.4); transition: 0.2s; }
   .tg-btn:active { transform: scale(0.97); }
   
-  /* Telegram-style Header */
+  /* Хедер */
   .ios-header { height: 60px; background: var(--bg-solid); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; z-index: 20; border-bottom: 1px solid var(--border); }
   .header-action { background: none; border: none; color: var(--accent); font-size: 17px; font-weight: 500; cursor: pointer; }
   .header-brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; }
   
+  /* Списки */
   .content { flex: 1; overflow-y: auto; padding-bottom: 90px; }
   .chat-item { display: flex; align-items: center; padding: 12px 16px; gap: 14px; cursor: pointer; transition: background 0.2s; border-bottom: 1px solid var(--border); }
   .chat-item:active { background: var(--bg-hover); }
@@ -54,6 +56,7 @@
   .prof-pill-btn:active { background: var(--bg-hover); }
   .prof-pill-btn span:first-child { font-size: 20px; color: var(--accent); }
   
+  /* Группы */
   .ios-group { background: var(--bg-sec); margin: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
   .ios-row { display: flex; align-items: center; padding: 14px 16px; gap: 14px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 15px; }
   .ios-row:last-child { border-bottom: none; }
@@ -67,12 +70,14 @@
   .badge-premium { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
   .badge-verified { color: #2ea6ff; font-size: 14px; }
 
+  /* NFT */
   .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px 16px; }
   .nft-card { border-radius: 20px; padding: 20px 10px; text-align: center; position: relative; overflow: hidden; border: 1px solid var(--border); cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
   .nft-ribbon { position: absolute; top: 10px; right: -24px; background: rgba(0,0,0,0.45); padding: 2px 26px; transform: rotate(38deg); font-size: 10px; font-weight: 700; color: #fff; }
   .nft-emoji { font-size: 60px; display: inline-block; margin: 10px 0; animation: floatNft 3s ease-in-out infinite; filter: drop-shadow(0px 10px 10px rgba(0,0,0,0.4)); }
   @keyframes floatNft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   
+  /* Навигация */
   .floating-nav { position: fixed; bottom: 16px; left: 16px; right: 16px; height: 64px; background: var(--bg-sec); backdrop-filter: blur(20px); border-radius: 32px; border: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 90; box-shadow: 0 10px 30px rgba(0,0,0,0.3); padding: 0 8px; }
   .nav-pill { flex: 1; height: 48px; border-radius: 24px; border: none; background: transparent; color: var(--text-sec); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500; cursor: pointer; }
   .nav-pill.active { background: rgba(46, 166, 255, 0.15); color: var(--accent); font-weight: 600; }
@@ -113,12 +118,12 @@
   <div class="plane-badge" style="font-size:50px;">❄️</div>
   <div class="auth-box">
     <div style="font-size:22px; font-weight:700; margin-bottom:10px;">Аккаунт заморожен</div>
-    <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Ваш аккаунт был заморожен администратором.</div>
+    <div style="font-size:14px; color:var(--text-sec); margin-bottom:20px;">Ваш аккаунт был заморожен.</div>
     <button class="tg-btn" onclick="logout()">Выйти</button>
   </div>
 </div>
 
-<!-- Экран авторизации -->
+<!-- Авторизация -->
 <div id="auth-screen" class="screen-overlay">
   <div class="plane-badge">
     <svg width="60" height="60" viewBox="0 0 24 24" fill="none">
@@ -196,7 +201,7 @@
     <div class="ios-row" onclick="setTheme('light')"><div class="ios-icon" style="background:#f2f4f7; color:#000;">☀️</div><div style="flex:1;">Светлая</div></div>
   </div>
 
-  <!-- ПАНЕЛЬ РАЗРАБОТЧИКА (Уютная) -->
+  <!-- Панель разработчика -->
   <div id="dev-panel" class="ios-group hidden" style="border: 1px solid #ef4444;">
     <div style="font-size:12px; color:#ef4444; font-weight:600; padding:13px 16px 5px; text-transform:uppercase;">🛠 Панель разработчика</div>
     <div class="ios-row" onclick="openDevAdminPanel()"><div class="ios-icon" style="background:#ef4444;">👑</div><div style="flex:1;">Управление пользователями</div></div>
@@ -208,7 +213,7 @@
   </div>
 </div>
 
-<!-- Мой профиль -->
+<!-- Профиль -->
 <div id="tab-profile" class="content hidden">
   <div class="ios-header"><span style="width:45px;"></span><div class="header-brand"><span>Профиль</span></div><button class="header-action" onclick="switchTab('settings')">Изм.</button></div>
   <div class="prof-hero">
@@ -244,6 +249,7 @@
   <div id="my-gifts-grid" class="nft-grid"></div>
 </div>
 
+<!-- Навигация -->
 <div class="floating-nav">
   <button id="nav-chats" class="nav-pill active" onclick="switchTab('chats')"><span>💬</span><span>Чаты</span></button>
   <button id="nav-contacts" class="nav-pill" onclick="switchTab('contacts')"><span>👥</span><span>Контакты</span></button>
@@ -276,7 +282,6 @@ let allUsers = [];
 let activeChat = null;
 let tempPhone = '';
 
-// Функция для создания элементов
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -291,7 +296,6 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 3500);
 }
 
-// Темы
 function setTheme(theme) {
   document.body.className = theme === 'dark' ? '' : theme;
   localStorage.setItem('missgram_theme', theme);
@@ -304,7 +308,7 @@ function logout() {
   location.reload();
 }
 
-// Авторизация
+// --- АВТОРИЗАЦИЯ ---
 function requestCode() {
   tempPhone = document.getElementById('inp-phone').value.trim();
   socket.emit('request_code', { phone: tempPhone });
@@ -358,7 +362,7 @@ socket.on('auth_ok', ({ user, chats, users }) => {
 socket.on('user_updated', (user) => { currentUser = user; updateUI(); });
 socket.on('users_updated', (users) => { allUsers = users; renderContacts(); });
 
-// Отрисовка профиля
+// --- ОТРИСОВКА ПРОФИЛЯ ---
 function updateUI() {
   if (!currentUser) return;
   
@@ -412,12 +416,12 @@ function saveProfile() {
     lastName: document.getElementById('set-lname').value,
     username: document.getElementById('set-uname').value,
     bio: document.getElementById('set-bio').value,
-    avatar: currentUser.avatar // Сохраняем текущую аватарку
+    avatar: currentUser.avatar
   });
   toast('Профиль обновлен');
 }
 
-// Чаты и Контакты
+// --- ЧАТЫ ---
 function renderChats() {
   const list = document.getElementById('chats-list');
   list.innerHTML = '';
@@ -425,6 +429,7 @@ function renderChats() {
     const item = el('div', 'chat-item');
     item.onclick = () => openChat(c);
     const av = el('div', 'avatar', (c.title || 'C').charAt(0));
+    if (c.avatar) { av.style.backgroundImage = `url(${c.avatar})`; av.textContent = ''; }
     const info = el('div', 'chat-info');
     info.innerHTML = `<div class="chat-top"><div class="chat-name">${c.title}</div><div class="chat-time">${c.lastTime || ''}</div></div><div class="chat-last">${c.lastMessage || 'Нет сообщений'}</div>`;
     item.append(av, info);
@@ -439,6 +444,7 @@ function renderContacts() {
     const item = el('div', 'chat-item');
     item.onclick = () => socket.emit('open_private_chat', { myPhone: currentUser.phone, targetUsername: u.username });
     const av = el('div', 'avatar', (u.firstName || 'U').charAt(0));
+    if (u.avatar) { av.style.backgroundImage = `url(${u.avatar})`; av.textContent = ''; }
     const info = el('div', 'chat-info');
     info.innerHTML = `<div class="chat-top"><div class="chat-name">${u.firstName} ${u.lastName || ''}</div></div><div class="chat-last">@${u.username}</div>`;
     item.append(av, info);
@@ -518,7 +524,7 @@ function sendMessage() {
   inp.value = '';
 }
 
-// Магазин и NFT
+// --- NFT И МАГАЗИН ---
 function renderGifts() {
   const gifts = currentUser.gifts || [];
   document.getElementById('my-gifts-count').textContent = gifts.length;
@@ -569,7 +575,7 @@ function openMarket() {
   showModal([h, list]);
 }
 
-// МАГАЗИН АВАТАРОК
+// --- МАГАЗИН АВАТАРОК (С ТВОИМИ ССЫЛКАМИ) ---
 function openAvatarPicker() {
   const h = el('div', '', 'Выберите аватарку');
   h.style.cssText = 'font-size:18px; font-weight:700; margin-bottom:14px; text-align:center;';
@@ -578,17 +584,17 @@ function openAvatarPicker() {
   grid.style.cssText = 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;';
   
   const avatars = [
-  'https://i.postimg.cc/NjTTpsvg/9b652fe11b2ccf7521b93408c0f85457.jpg',
-  'https://i.postimg.cc/RZffXSxN/9fb22e6864d97e911556cdab466903a3.jpg',
-  'https://i.postimg.cc/43gc0DXf/a9399d55b3dc77b7435cf5abaae8fb33.jpg',
-  'https://i.postimg.cc/T3mmCdvY/c07998f6a8d1adec5d9af689d990f25f.jpg',
-  'https://i.postimg.cc/rpk4HBqF/fb3384b6cb5396e267b6825d56db62f0.jpg'
-];
+    'https://i.postimg.cc/NjTTpsvg/9b652fe11b2ccf7521b93408c0f85457.jpg',
+    'https://i.postimg.cc/RZffXSxN/9fb22e6864d97e911556cdab466903a3.jpg',
+    'https://i.postimg.cc/43gc0DXf/a9399d55b3dc77b7435cf5abaae8fb33.jpg',
+    'https://i.postimg.cc/T3mmCdvY/c07998f6a8d1adec5d9af689d990f25f.jpg',
+    'https://i.postimg.cc/rpk4HBqF/fb3384b6cb5396e267b6825d56db62f0.jpg'
+  ];
   
   avatars.forEach(url => {
     const img = el('img');
     img.src = url;
-    img.style.cssText = 'width: 70px; height: 70px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid var(--border); transition: 0.2s;';
+    img.style.cssText = 'width: 80px; height: 80px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid var(--border); transition: 0.2s;';
     img.onclick = () => {
       socket.emit('update_profile', { phone: currentUser.phone, avatar: url });
       closeModal();
@@ -600,7 +606,7 @@ function openAvatarPicker() {
   showModal([h, grid]);
 }
 
-// АДМИН ПАНЕЛЬ (Красивая)
+// --- ПАНЕЛЬ РАЗРАБОТЧИКА ---
 function openDevAdminPanel() {
   const h = el('div', '', '👑 Управление пользователями');
   h.style.cssText = 'font-size:18px; font-weight:700; margin-bottom:14px; text-align:center;';
@@ -661,7 +667,7 @@ socket.on('maintenance_status', (isActive) => {
   }
 });
 
-// ИГРЫ
+// --- ИГРЫ ---
 function openWheelGame() {
   const h = el('div', '', '🎰 Колесо Фортуны');
   h.style.cssText = 'font-size:18px; font-weight:700; margin-bottom:14px; text-align:center;';
