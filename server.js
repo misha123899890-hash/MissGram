@@ -222,3 +222,107 @@ io.on('connection', (socket) => {
     io.to(target.phone).emit('chat_created', chat.toObject());
     socket.emit('force_open_chat', chat.toObject());
   });
+    // --- РЫНОК NFT ---
+  socket.on('sell_nft', async ({ phone, giftId, price, currency }) => {
+    const user = await User.findOne({ phone });
+    if (!user) return;
+    const idx = user.gifts.findIndex(g => g.id === giftId);
+    if (idx === -1) return;
+    user.gifts[idx].isOnSale = true;
+    user.gifts[idx].price = Number(price);
+    user.gifts[idx].currency = currency;
+    await user.save();
+    io.emit('users_updated', await publicUsers());
+    socket.emit('toast_ok', `Выставлено за ${price} ${currency}`);
+  });
+
+  socket.on('buy_market_nft', async ({ buyerPhone, sellerPhone, giftId }) => {
+    const seller = await User.findOne({ phone: sellerPhone });
+    const buyer = await User.findOne({ phone: buyerPhone });
+    if (!seller || !buyer) return;
+    const idx = seller.gifts.findIndex(g => g.id === giftId);
+    if (idx === -1 || !seller.gifts[idx].isOnSale) return socket.emit('toast_err', 'Уже продано');
+    
+    const gift = seller.gifts[idx];
+    if (buyer[gift.currency] < gift.price) return socket.emit('toast_err', 'Недостаточно средств');
+    
+    buyer[gift.currency] -= gift.price;
+    seller[gift.currency] += gift.price;
+    seller.gifts.splice(idx, 1);
+    gift.isOnSale = false;
+    buyer.gifts.unshift(gift);
+    await buyer.save(); await seller.save();
+    
+    io.to(buyer.phone).emit('toast_ok', `Куплено за ${gift.price} ${gift.currency}`);
+    io.to(seller.phone).emit('toast_ok', `Продан ${gift.name}!`);
+    io.emit('users_updated', await publicUsers());
+  });
+
+  // --- АДМИНКА ---
+  socket.on('admin_check', (p) => { if (p === 'misha777') socket.emit('admin_ok'); else socket.emit('toast_err', 'Неверный пароль'); });
+  
+  socket.on('admin_give', async ({ adminPass, targetUsername, stars }) => {
+    if (adminPass !== 'misha777') return;
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (target) { target.stars += (Number(stars)||0); await target.save(); io.to(target.phone).emit('user_updated', target.toObject()); }
+  });
+
+  socket.on('admin_freeze', async ({ adminPass, targetUsername, freeze }) => {
+    if (adminPass !== 'misha777') return;
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (target) { target.frozen = !!freeze; await target.save(); }
+  });
+
+  socket.on('admin_ban', async ({ adminPass, targetUsername, reason }) => {
+    if (adminPass !== 'misha777') return;
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (target) { target.banned = true; target.banReason = reason; await target.save(); io.to(target.phone).emit('banned'); }
+  });
+
+  socket.on('admin_set_role', async ({ adminPass, targetUsername, role, verified, premium }) => {
+    if (adminPass !== 'misha777') return socket.emit('toast_err', 'Неверный пароль');
+    const target = await User.findOne({ username: new RegExp(`^${targetUsername.replace(/^@/, '')}$`, 'i') });
+    if (!target) return socket.emit('toast_err', 'Пользователь не найден');
+    if (role) target.role = role;
+    if (verified !== undefined) target.verified = verified;
+    if (premium !== undefined) target.premium = premium;
+    await target.save();
+    io.to(target.phone).emit('user_updated', target.toObject());
+    io.emit('users_updated', await publicUsers());
+    socket.emit('toast_ok', `Данные @${target.username} обновлены`);
+  });
+
+  socket.on('admin_toggle_maintenance', async ({ adminPass }) => {
+    if (adminPass !== 'misha777') return socket.emit('toast_err', 'Неверный пароль');
+    isMaintenanceMode = !isMaintenanceMode;
+    io.emit('maintenance_status', isMaintenanceMode);
+    socket.emit('toast_ok', isMaintenanceMode ? 'Режим обновления ВКЛ' : 'Режим обновления ВЫКЛ');
+  });
+
+  // --- ИГРЫ ---
+  socket.on('spin_wheel', async ({ playerPhone }) => {
+    const cost = 500;
+    const user = await User.findOne({ phone: playerPhone });
+    if (!user || user.stars < cost) return socket.emit('toast_err', 'Недостаточно Stars (нужно 500)');
+
+    user.stars -= cost;
+    const wheelSectors = [0, 0, 0, 0, 0, 0, 0, 0, 500, 500, 500, 1000, 1000, 2000, 5000, 10000, 100000];
+    const randomIndex = Math.floor(Math.random() * wheelSectors.length);
+    const winAmount = wheelSectors[randomIndex];
+
+    if (winAmount > 0) {
+      user.stars += winAmount;
+      io.to(user.phone).emit('toast_ok', `🎉 Вы выиграли ${winAmount} Stars!`);
+    } else {
+      io.to(user.phone).emit('toast_err', `😔 Вы ничего не выиграли...`);
+    }
+
+    await user.save();
+    io.to(user.phone).emit('user_updated', user.toObject());
+    socket.emit('wheel_result', { index: randomIndex, winAmount });
+  });
+
+});
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => console.log('MissGram New Era running on ' + PORT));
