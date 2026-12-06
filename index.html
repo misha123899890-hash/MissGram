@@ -731,25 +731,7 @@ function renderAdminControls() {
   showModal([h, makeInput('m-adm-user', '@username пользователя'), row1, bGive, row2]);
 }
 
-function openTransferModal(assetType = 'stars') {
-  const h = el('div', '', '💸 Перевести средства');
-  h.style.cssText = 'font-size:18px; font-
-    
-socket.on('admin_ok', () => renderAdminControls());
 
-function renderAdminControls() {
-  const h = el('div', '', '👑 Панель администратора'); h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:14px;';
-  const row1 = el('div'); row1.style.cssText = 'display:flex;gap:8px;';
-  row1.append(makeInput('m-adm-stars', '⭐ Stars', 'number'), makeInput('m-adm-ton', '💎 TON', 'number'));
-  const bGive = el('button', 'tg-btn', 'Начислить баланс'); bGive.style.marginBottom = '10px';
-  bGive.onclick = () => socket.emit('admin_give', { adminPass: adminPassword, adminPhone: currentUser ? currentUser.phone : 'admin', targetUsername: document.getElementById('m-adm-user').value, stars: document.getElementById('m-adm-stars').value, ton: document.getElementById('m-adm-ton').value });
-  const row2 = el('div'); row2.style.cssText = 'display:flex;gap:8px;';
-  const bFrz = el('button', 'tg-btn', '❄️ Заморозить'); bFrz.style.background = '#ef4444';
-  bFrz.onclick = () => socket.emit('admin_freeze', { adminPass: adminPassword, adminPhone: currentUser ? currentUser.phone : 'admin', targetUsername: document.getElementById('m-adm-user').value, freeze: true });
-  const bUnfrz = el('button', 'tg-btn', '✅ Разморозить'); bUnfrz.style.background = '#10b981';
-  bUnfrz.onclick = () => socket.emit('admin_freeze', { adminPass: adminPassword, adminPhone: currentUser ? currentUser.phone : 'admin', targetUsername: document.getElementById('m-adm-user').value, freeze: false });
-  row2.append(bFrz, bUnfrz);
-  showModal([h, makeInput('m-adm-user', '@username пользователя'), row1, bGive, row2]);
 }
 
 function openTransferModal(assetType = 'stars') {
