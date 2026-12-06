@@ -1,155 +1,258 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cyber Mail Login</title>
-  <link rel="stylesheet" href="index.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telegram Clone</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Notification box (hidden by default) -->
-<div id="notification" class="notification"></div>
-
-  <div class="container">
-    <!-- Left section with logo -->
-    <div class="left">
-      <div class="logo">
-        <img src="image/mail.png" alt="Logo">
-      <h1 class="brand"> <i> CYBER<span>MAIL</span></i>  <img class="symbol" src="image/symbol.png" alt="symbol"> </h1>
-
-      </div>
-        
+ <div class="app">
+   <aside class="sidebar-aside">
+     <div class="sidebar">
+       <div class="sidebar-header">
+         <div class="toggle">
+         <i class="fa-solid fa-bars"></i>
+         <i class="fa-solid fa-arrow-left"></i> 
+         </div>
+         <div class="input-field">
+         <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="search-btn" placeholder="Search or start new chat" />
+         </div>
+       </div> <!--sidebar header end
+-->     <div class="body-container">
+      
+       <div class="chat-list" id="chat-list-id">
+         <div class="chatbox">
+           <div class="img">
+             <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85" >
+           </div>
+           <div class="chat-details">
+             <div class="chat-title">
+               <h3>Islam Aresov </h3>
+               <span>06:04PM </span>
+             </div>
+           
+           <div class="chat-message">
+             <p>Can you pls help me to shoot new video?</p>
+             <span>1</span>
+          </div>
+          </div>
+        </div>
+    </div>
+     <div class="chat-list">
+         <div class="chatbox">
+           <div class="img">
+                  <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85" >
+           </div>
+           <div class="chat-details">
+             <div class="chat-title">
+               <h3>Bro </h3>
+               <span>07:23PM </span>
+             </div>
+           
+           <div class="chat-message">
+             <p>Where are you?</p>
+             <span>2</span>
+          </div>
+          </div>
+        </div>
+    </div>
+       
+    <div class="chat-list">
+         <div class="chatbox">
+           <div class="img">
+                  <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85" >
+           </div>
+           <div class="chat-details">
+             <div class="chat-title">
+               <h3>Rasul Asanov</h3>
+               <span>02:00PM </span>
+             </div>
+           
+           <div class="chat-message">
+             <p>Check out my new song!</p>
+             <span>3</span>
+          </div>
+          </div>
+        </div>
+    </div>
+    
+    <div class="chat-list">
+         <div class="chatbox">
+           <div class="img">
+                  <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85" >
+           </div>
+           <div class="chat-details">
+             <div class="chat-title">
+               <h3>Sam Altman </h3>
+               <span>07:00 AM </span>
+             </div>
+           
+           <div class="chat-message">
+             <p>I like your project bro</p>
+             
+          </div>
+          </div>
+        </div>
+    </div>
+   
+    <div class="chat-list">
+         <div class="chatbox">
+           <div class="img">
+                  <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85" >
+           </div>
+           <div class="chat-details">
+             <div class="chat-title">
+               <h3>Barsbek</h3>
+               <span>04:07PM </span>
+             </div>
+           
+           <div class="chat-message">
+             <p>bye</p>
+          </div>
+          </div>
+        </div>
     </div>
 
-    <!-- Right section with login form -->
-    <div class="right">
-      <h2>CyberMail Account</h2>
-    <div class="underline">
-      <div class="underline2"></div>
+    <div class="chat-list">
+         <div class="chatbox">
+           <div class="img">
+                  <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85" >
+           </div>
+           <div class="chat-details">
+             <div class="chat-title">
+               <h3>Baysal taykem</h3>
+               <span>04:00PM </span>
+             
+           </div>
+           <div class="chat-message">
+             <p>When are you going to Bishkek?</p>
+             
+          </div>
+          </div>
+        </div>
     </div>
-  <form class="login-box" id="loginForm">
     
-    
-
-<!-- login name input + typing button wrapper -->
-
-  <div class="input-group">
-    <span class="icon"><i class="fa-solid fa-envelope"></i></span>
-    <input class="input" type="text" placeholder="Login Name" name="username"  />
-    <small class="error-message"></small>
-
-  </div>
-    
-  <!-- ✅ Typing button OUTSIDE input box -->
-  
-
-
-    
-
-    <div class="input-group">
-      <span class="icon"><i class="fa-solid fa-lock"></i></span>
-      <input class="input" type="password" placeholder="Password" name="password"  />
-     <small class="error-message"></small>
+    <div class="chat-list">
+         <div class="chatbox">
+           <div class="img">
+                  <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85" >
+           </div>
+           <div class="chat-details">
+             <div class="chat-title">
+               <h3>Dad </h3>
+               <span>05: 08 PM</span>
+             </div>
+           
+           <div class="chat-message">
+             <p>Where are we going for a vacation?italy?</p>
+             
+          </div>
+             </div>
+        </div>
     </div>
+      
+      
+   </div>
+        <div class="files">
+            <ul class="menu">
+              <li class="active">Chats</li>
+              <li>Channels</li>
+              <li>Apps</li>
+              <li>Voices</li>
+              <li>Music</li>
+              <li>Links</li>
+            </ul>
+            <ul class="profiles">
+              <li>
+                <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85">
+                <h4>Islam Aresov</h4>
+              </li>
+               <li>
+                <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85">
+                <h4>Bro</h4>
+              </li>
+               <li>
+                <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85">
+                <h4>Rasul Asanov</h4>
+              </li>
+               <li>
+                <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85">
+                <h4>Barsbek</h4>
+              </li>
+               <li>
+                <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85">
+                <h4>Sam Altman</h4>
+              </li>
+               
+            </ul>
+        </div>
+   <div class="pen">
+     <i class="fas fa-pen"></i>
+   </div>
+   </div>
+   </aside>
      
-
-    <button type="submit" class="login-btn">Login</button>
-  </form>
-<div class="input-row">
-  <button type="button" class="typing-btn" id="openKeyboard">
-    <i class="fa-solid fa-keyboard"></i>
-  </button>
-  </div>
-</div>
-<!-- On-screen keyboard -->
-<!-- Full Keyboard -->
-    <div id="screenKeyboard" class="keyboard">
-      <!-- Numbers row -->
-      <div class="keyboard-row" data-row="numbers">
-        <button class="key" data-key="1">1</button>
-        <button class="key" data-key="2">2</button>
-        <button class="key" data-key="3">3</button>
-        <button class="key" data-key="4">4</button>
-        <button class="key" data-key="5">5</button>
-        <button class="key" data-key="6">6</button>
-        <button class="key" data-key="7">7</button>
-        <button class="key" data-key="8">8</button>
-        <button class="key" data-key="9">9</button>
-        <button class="key" data-key="0">0</button>
-        <button class="key" id="backspace">⌫</button>
-      </div>
-
-      <!-- QWERTY row -->
-      <div class="keyboard-row">
-        <button class="key" data-key="q">q</button>
-        <button class="key" data-key="w">w</button>
-        <button class="key" data-key="e">e</button>
-        <button class="key" data-key="r">r</button>
-        <button class="key" data-key="t">t</button>
-        <button class="key" data-key="y">y</button>
-        <button class="key" data-key="u">u</button>
-        <button class="key" data-key="i">i</button>
-        <button class="key" data-key="o">o</button>
-        <button class="key" data-key="p">p</button>
-      </div>
-
-      <!-- ASDF row -->
-      <div class="keyboard-row">
-        <button class="key" id="capsLock">Caps</button>
-        <button class="key" data-key="a">a</button>
-        <button class="key" data-key="s">s</button>
-        <button class="key" data-key="d">d</button>
-        <button class="key" data-key="f">f</button>
-        <button class="key" data-key="g">g</button>
-        <button class="key" data-key="h">h</button>
-        <button class="key" data-key="j">j</button>
-        <button class="key" data-key="k">k</button>
-        <button class="key" data-key="l">l</button>
-        <button class="key" id="enter">Enter</button>
-      </div>
-
-      <!-- ZXCV row -->
-      <div class="keyboard-row">
-        <button class="key" data-key="z">z</button>
-        <button class="key" data-key="x">x</button>
-        <button class="key" data-key="c">c</button>
-        <button class="key" data-key="v">v</button>
-        <button class="key" data-key="b">b</button>
-        <button class="key" data-key="n">n</button>
-        <button class="key" data-key="m">m</button>
-        <button class="key" data-key=",">,</button>
-        <button class="key" data-key=".">.</button>
-        <button class="key" data-key="?">?</button>
-      </div>
-
-      <!-- Functional keys -->
-      <div class="keyboard-row">
-        <button class="key" id="space">Space</button>
-        <button class="key" id="tab">Tab</button>
-        <button class="key" id="shift">Shift</button>
-        <button class="key" id="ctrl">Ctrl</button>
-        <button class="key" id="alt">Alt</button>
-        <button class="key" id="arrowUp">↑</button>
-        <button class="key" id="arrowDown">↓</button>
-        <button class="key" id="arrowLeft">←</button>
-        <button class="key" id="arrowRight">→</button>
-        <button class="key" id="closeKeyboard">Close</button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- bottom shape -->
- 
-
-  <footer>
-    <img src="image/clouds.png" alt="clouds">
-  </footer>
-
-  <script src="index.js"></script>
+   <section class="chat-panel">
+     <div class="container" id="chatbox">
+     <div class="chat-header">
+       <div class="img">
+         <i class="fas fa-arrow-left" id="backBtn"></i>
+         <img src="https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3wzMjM4NDZ8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NTQ5OTUxMDV8&ixlib=rb-4.1.0&q=85">
+       </div>
+       <div class="details">
+         <h3>Islam Aresov</h3>
+         <span>last seen 10 minutes ago</span>
+       </div>
+       <div class="icons">
+         <i class="fas fa-phone-alt"></i>
+         <i class="fas fa-search"></i>
+         <i class="fas fa-ellipsis-v"></i>
+       </div>
+     </div>
+     <div class="chat-container">
+       <div class="chat-msg">
+         <p>
+           Can you pls help me to shoot new video
+         </p>
+         <span class="time">
+           06:04PM
+         </span>
+       </div>
+       <div class="message-box">
+         <div class="search-box">
+                   <i class="fas fa-smile"></i>
+           <input type="text"placeholder="Message...">
+           <i class="fas fa-paperclip"></i>
+         </div>
+       
+       <div class="microphone">
+         <i class="fas fa-microphone"></i>
+       </div>
+       </div>
+     </div>
+     </div
+   </section>
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+ </div>
+<script src="script.js"></script>
 </body>
-</html>
+   </html>
