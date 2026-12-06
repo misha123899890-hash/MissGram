@@ -10,9 +10,17 @@ const io = new Server(server);
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'misha777';
 
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('✅ MongoDB подключена!'))
-  .catch(err => console.error('❌ Ошибка MongoDB:', err));
+mongoose.connect(process.env.MONGODB_URI, {
+  serverSelectionTimeoutMS: 5000,
+  socketTimeoutMS: 45000,
+})
+.then(() => console.log('✅ MongoDB подключена!'))
+.catch(err => console.error('❌ Ошибка MongoDB:', err));
+
+mongoose.connection.on('disconnected', () => {
+  console.log('⚠️ MongoDB отключена. Переподключаюсь...');
+  setTimeout(() => mongoose.connect(process.env.MONGODB_URI), 3000);
+});
 
 /* ==================== СХЕМЫ ==================== */
 
