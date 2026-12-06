@@ -166,19 +166,29 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('verify_password', async ({ phone, password }) => {
-    const cleanPhone = normalizePhone(phone);
-    const user = await User.findOne({ phone: cleanPhone });
-    if (!user) return socket.emit('auth_err', 'Пользователь не найден');
-    if (user.password !== (password || '').trim()) {
-      return socket.emit('auth_err', 'Неверный облачный пароль');
+  socket.on('auto_login', async ({ phone }) => {
+  if (!phone) return;
+  
+  try {
+    // Ждем 2 секунды, чтобы MongoDB успела проснуться на Render
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    const user = await User.findOne({ phone });
+    
+    if (user) {
+      if (user.get('frozen')) return socket.emit('account_frozen');
+      socket.join(phone);
+      const chats = await getUserChats(phone);
+      const users = await User.find({}, 'phone firstName lastName username gifts bio frozen').lean();
+      socket.emit('auth_ok', { user: user.toObject(), chats, users });
+    } else {
+      socket.emit('auto_login_failed');
     }
-    if (user.frozen) return socket.emit('account_frozen');
-    socket.join(cleanPhone);
-    const chats = await getUserChats(cleanPhone);
-    const users = await publicUsers();
-    socket.emit('auth_ok', { user: user.toObject(), chats, users });
-  });
+  } catch (err) {
+    console.error("Ошибка автовхода:", err);
+    socket.emit('auto_login_failed');
+  }
+});
 
   socket.on('auth_ok', ({ user, chats, users }) => {
   currentUser = user;
